@@ -8,6 +8,7 @@ import { DELETE_CONFIRMATION_PHRASE, isDeleteConfirmed } from "@/lib/accountData
 import { GuardianPrompt } from "@/components/guardian/GuardianPrompt";
 
 import { AthletePlan } from "./AthletePlan";
+import { AthleteResume } from "./AthleteResume";
 import { InviteFriends } from "./InviteFriends";
 import { PhoneReminders } from "./PhoneReminders";
 import { ReminderPreference } from "./ReminderPreference";
@@ -31,6 +32,7 @@ export function AccountSettings() {
       <AthletePlan />
       <InviteFriends />
       <ShareTraining />
+      <AthleteResume />
 
       <PhoneReminders />
       <ReminderPreference />

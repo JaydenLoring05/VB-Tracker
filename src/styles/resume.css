@@ -1,0 +1,130 @@
+/* /resume: the public recruiting resume an athlete publishes (P-07). */
+.resume-card {
+  max-width: 640px;
+}
+
+.resume-header h1 {
+  margin: 0;
+}
+
+.resume-subtitle {
+  margin: var(--sp-1) 0 0;
+  font-size: 1.05rem;
+  color: var(--gold);
+}
+
+.resume-teams {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-6);
+  margin: var(--sp-4) 0 0;
+}
+
+.resume-teams dt {
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+
+.resume-teams dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.resume-section {
+  margin-top: var(--sp-5);
+}
+
+.resume-video {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.resume-print-url {
+  display: none;
+}
+
+.resume-stats {
+  margin: var(--sp-2) 0;
+}
+
+.resume-detail {
+  display: block;
+  font-family: var(--font-body);
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+
+.resume-note {
+  margin: 0;
+  font-size: var(--fs-sm);
+}
+
+.resume-bio {
+  margin: 0;
+  line-height: 1.55;
+  white-space: pre-line;
+}
+
+.resume-actions {
+  margin-top: var(--sp-6);
+}
+
+.resume-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  width: 100%;
+  min-height: 48px;
+}
+
+/* "Save as PDF": one clean, light sheet with no buttons. */
+@media print {
+  .resume-shell {
+    min-height: 0;
+    padding: 0;
+    background: none;
+  }
+
+  .resume-card {
+    max-width: none;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    background: #fff;
+    color: #111;
+  }
+
+  .resume-card .muted,
+  .resume-teams dt,
+  .resume-stats dt,
+  .resume-detail {
+    color: #555;
+  }
+
+  .resume-subtitle {
+    color: #111;
+  }
+
+  .resume-stats div {
+    background: none;
+    border-color: #ccc;
+    break-inside: avoid;
+  }
+
+  .resume-video,
+  .resume-actions {
+    display: none;
+  }
+
+  .resume-print-url {
+    display: block;
+    margin: 0;
+    word-break: break-all;
+  }
+
+  .resume-card a {
+    color: #111;
+  }
+}
