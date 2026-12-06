@@ -1,6 +1,8 @@
 # Tasks
 
-Refreshed on Sunday 29 November 2026 by the weekly update. The launch steps
+Refreshed on Sunday 6 December 2026 by the weekly update. Nothing merged
+between 29 November and 6 December, and nothing new was built this week:
+the only `planned` row that can be built (P-07) is already #146. The launch steps
 (database, accounts, dry run) are in
 [docs/LAUNCH_CHECKLIST.md](docs/LAUNCH_CHECKLIST.md).
 
@@ -25,7 +27,7 @@ Refreshed on Sunday 29 November 2026 by the weekly update. The launch steps
 | PR | What | Needs SQL | Waiting on |
 | --- | --- | --- | --- |
 | #146 | P-07: public athletic resume, highlight link, Save as PDF | **Yes**, `schema_v69_athletic_resume.sql` | Your review, the SQL, and three questions in the PR |
-| This PR | Housekeeping: this file and SUGGESTIONS.md (F-22 to Shipped) | No | Your merge |
+| #147 (this PR) | Housekeeping: this file and SUGGESTIONS.md (F-22 to Shipped) | No | Your merge |
 
 ## Needs you
 
@@ -35,7 +37,7 @@ Refreshed on Sunday 29 November 2026 by the weekly update. The launch steps
       has run. Until it does, coaches see a "setup step missing" note and
       can't add their own exercises (nothing breaks).
 - [ ] **P-07 (#146):** review, run `schema_v69_athletic_resume.sql`, then
-      merge. Answer the privacy-policy, data-export and indexing questions.
+      merge. Open since 29 Nov; CI is green. Answer the privacy-policy, data-export and indexing questions.
 - [ ] Mark the P-04 and P-05 parts `planned` (P-04a to P-04d, P-05a to
       P-05c). Once #146 is in, nothing else is `planned`, so next week's
       update builds nothing unless you mark something.
