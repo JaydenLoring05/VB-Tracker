@@ -2,6 +2,8 @@
 
 .workout-mode-shell {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   gap: var(--sp-4);
   max-width: 640px;
 }
@@ -182,10 +184,21 @@
 
 .log-set-form {
   display: grid;
-  grid-template-columns: 1fr 1fr auto;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
   gap: var(--sp-3);
   margin-top: var(--sp-4);
   align-items: start;
+}
+
+/* Number inputs have a large intrinsic width on mobile browsers. */
+.log-set-form > *,
+.weight-input-group input {
+  min-width: 0;
+}
+
+.weight-input-group input {
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .weight-input-group {
@@ -313,10 +326,21 @@
   }
 
   .log-set-form {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .log-set-form button {
+  .input-increments,
+  .workout-session-header {
+    flex-wrap: wrap;
+  }
+
+  .workout-session-header > :first-child {
+    flex: 1 1 12rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .log-set-form > button {
     grid-column: span 2;
   }
 
