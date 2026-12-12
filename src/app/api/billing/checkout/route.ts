@@ -35,17 +35,20 @@ export async function POST(request: NextRequest) {
   const priceId = priceIdFor(config, parsePlanInterval(body?.plan));
   if (!priceId) return json({ ok: false, error: "plan_unavailable" }, 409);
 
-  // RLS lets the athlete read their own referral row. Any error (no row, or
-  // schema_v64 not run yet) means the normal trial.
-  const { data: referral } = await supabase.from("referrals").select("id").eq("referred_id", user.id).maybeSingle();
+  // A successful empty result means no referral. A failed read leaves trial terms unknown.
+  const { data: referral, error: referralError } = await supabase.from("referrals").select("id").eq("referred_id", user.id).maybeSingle();
+
+  if (referralError) return json({ ok: false, error: "eligibility_unavailable" }, 503);
 
   // One free trial per athlete (P-02): anyone who has had a subscription
   // before (canceled, or a failed payment) starts paying right away.
-  const { data: previous } = await supabase
+  const { data: previous, error: historyError } = await supabase
     .from("athlete_billing")
     .select("stripe_subscription_id")
     .eq("user_id", user.id)
     .maybeSingle();
+
+  if (historyError) return json({ ok: false, error: "eligibility_unavailable" }, 503);
 
   const response = await fetch("https://api.stripe.com/v1/checkout/sessions", {
     method: "POST",
