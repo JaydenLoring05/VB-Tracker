@@ -79,7 +79,7 @@ begin
     raise exception 'Athletes under 13 can''t publish a resume.';
   end if;
 
-  select public_token into v_token from public.athlete_resumes where athlete_id = v_uid;
+  select public_token into v_token from public.athlete_resumes where athlete_id = v_uid for update;
   if not found then
     raise exception 'Save your resume first.';
   end if;
