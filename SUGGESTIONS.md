@@ -66,7 +66,6 @@ Rules for automated runs:
 | F-23 | Sections in a day, starting with a warm-up written once and added to every training day | new | me | M |
 | F-17 | Bring in a plan a coach already has (paste it, upload a sheet or doc, or a Google Sheets link) | new | coach feedback | L |
 | F-19 | Supersets in coach-built programs | new | coach feedback | M |
-| F-22 | A coach's own exercises in the Exercise Library (PR #101, needs SQL) | building | me | M |
 
 ## Details
 
@@ -564,6 +563,7 @@ before this file became the backlog; `bug` rows are PRs titled `fix:`.
 
 | Item | Source | PR |
 | --- | --- | --- |
+| A coach's own exercises in the Exercise Library (needs `schema_v59_team_exercises.sql`) (F-22) | me | #101 |
 | Weight targets as a percent of each athlete's estimated max (F-28) | coach feedback | #83 |
 | A day built from more than one program: add a day from another program in the plan builder (F-24) | me | #87 |
 | Engagement: 10-session and test-day badges, retest-day push reminders (schema v68; the retest push waits on B-11) (P-08) | me | #139, #143 |
