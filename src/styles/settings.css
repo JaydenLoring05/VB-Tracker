@@ -230,3 +230,48 @@
   gap: var(--sp-2);
   min-height: 44px;
 }
+
+/* Recruiting resume (P-07) */
+.athlete-resume {
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.athlete-resume h2,
+.athlete-resume p {
+  margin: 0;
+}
+
+.athlete-resume-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-2);
+}
+
+.athlete-resume-hint {
+  font-size: var(--fs-sm);
+}
+
+.athlete-resume input[aria-invalid="true"] {
+  border-color: var(--red);
+}
+
+.athlete-resume-link {
+  display: grid;
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--panel-2);
+}
+
+.athlete-resume-link input {
+  width: 100%;
+  font-size: 14px;
+}
+
+@media (max-width: 480px) {
+  .athlete-resume-row {
+    grid-template-columns: 1fr;
+  }
+}
