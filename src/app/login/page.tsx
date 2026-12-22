@@ -7,6 +7,7 @@ import Link from "next/link";
 import { GuardianFields } from "@/components/guardian/GuardianFields";
 import { Brand } from "@/components/shared/Brand";
 import { PasswordField } from "@/components/shared/PasswordField";
+import { needsSetup, saveNameFromAccount, SETUP_PENDING_KEY } from "@/lib/accountSetup";
 import { authErrorMessage } from "@/lib/authErrors";
 import { normalizeInviteCode, PENDING_INVITE_KEY } from "@/lib/invite";
 import { googleOAuthRedirectTo, isGoogleSignInEnabled } from "@/lib/googleAuth";
@@ -100,7 +101,8 @@ export default function LoginPage() {
     const supabase = createClient();
     const { error: resendError } = await supabase.auth.resend({
       type: "signup",
-      email: email.trim()
+      email: email.trim(),
+      options: { emailRedirectTo: `${window.location.origin}/auth/callback` }
     });
 
     if (resendError) {
@@ -165,7 +167,7 @@ export default function LoginPage() {
     const supabase = createClient();
 
     if (mode === "sign-in") {
-      const { error: signInError } = await supabase.auth.signInWithPassword({
+      const { data: signedIn, error: signInError } = await supabase.auth.signInWithPassword({
         email,
         password
       });
@@ -174,6 +176,15 @@ export default function LoginPage() {
 
       if (signInError) {
         setError(authErrorMessage(signInError));
+        return;
+      }
+
+      // Confirmed by email but never set up: build the plan first. Onboarding
+      // also joins the team from a pending invite.
+      if (needsSetup(signedIn.user?.user_metadata)) {
+        await saveNameFromAccount(supabase, signedIn.user);
+        router.push("/onboarding");
+        router.refresh();
         return;
       }
 
@@ -198,7 +209,12 @@ export default function LoginPage() {
       email,
       password,
       options: {
+        emailRedirectTo: `${window.location.origin}/auth/callback`,
         data: {
+          // Kept on the account: with email confirmation on there is no
+          // session yet, so the profile can't be saved until later.
+          full_name: name.trim(),
+          [SETUP_PENDING_KEY]: true,
           ...ageMetadata,
           ...(invite ? { pending_invite: invite } : {}),
           ...(referral ? { pending_referral: referral } : {})

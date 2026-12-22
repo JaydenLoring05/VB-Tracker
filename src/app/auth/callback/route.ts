@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { EmailOtpType } from "@supabase/supabase-js";
 
-import { nameFromOAuthMetadata, oauthErrorMessage } from "@/lib/googleAuth";
+import { needsSetup, saveNameFromAccount } from "@/lib/accountSetup";
+import { oauthErrorMessage } from "@/lib/googleAuth";
 import { createClient } from "@/lib/supabase/server";
 
 const EXPIRED_LINK_MESSAGE =
@@ -31,29 +32,16 @@ export async function GET(request: NextRequest) {
       return redirectWithError(origin, EXPIRED_LINK_MESSAGE);
     }
 
-    // Google sign-ups skip the name field on /login. Use the name from their
-    // Google account unless the profile already has one. Best effort: runs as
-    // the user, so RLS's "own profile" policy applies.
-    const googleName = nameFromOAuthMetadata(data.user?.user_metadata);
-    if (data.user && googleName) {
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("display_name")
-        .eq("user_id", data.user.id)
-        .maybeSingle();
-      if (!profile?.display_name?.trim()) {
-        const { error: nameError } = await supabase
-          .from("profiles")
-          .upsert({ user_id: data.user.id, display_name: googleName }, { onConflict: "user_id" });
-        if (nameError) console.error("Failed to save the Google account name", nameError);
-      }
-    }
+    // The name typed at sign-up, or the one on their Google account.
+    await saveNameFromAccount(supabase, data.user);
+    // A new email account hasn't set up its plan or joined its team yet.
+    if (needsSetup(data.user?.user_metadata)) return NextResponse.redirect(`${origin}/onboarding`);
 
     return NextResponse.redirect(`${origin}/`);
   }
 
   if (tokenHash && type) {
-    const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type });
+    const { data, error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type });
     if (error) {
       console.error("Failed to verify confirmation token", error);
       return redirectWithError(origin, EXPIRED_LINK_MESSAGE);
@@ -61,6 +49,8 @@ export async function GET(request: NextRequest) {
     if (type === "recovery") {
       return NextResponse.redirect(`${origin}/auth/reset-password`);
     }
+    await saveNameFromAccount(supabase, data.user);
+    if (needsSetup(data.user?.user_metadata)) return NextResponse.redirect(`${origin}/onboarding`);
     return NextResponse.redirect(`${origin}/`);
   }
 
