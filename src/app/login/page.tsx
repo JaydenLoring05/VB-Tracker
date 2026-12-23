@@ -9,6 +9,7 @@ import { Brand } from "@/components/shared/Brand";
 import { PasswordField } from "@/components/shared/PasswordField";
 import { needsSetup, saveNameFromAccount, SETUP_PENDING_KEY } from "@/lib/accountSetup";
 import { authErrorMessage } from "@/lib/authErrors";
+import { suggestEmailFix } from "@/lib/emailTypo";
 import { normalizeInviteCode, PENDING_INVITE_KEY } from "@/lib/invite";
 import { googleOAuthRedirectTo, isGoogleSignInEnabled } from "@/lib/googleAuth";
 import {
@@ -45,6 +46,8 @@ export default function LoginPage() {
   const [mode, setMode] = useState<Mode>("sign-in");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  // Only after they leave the field, so nothing pops up mid-typing.
+  const [emailLeft, setEmailLeft] = useState(false);
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   // Sign-up only: age, and a parent's consent under 13, before the account exists (N-03).
@@ -279,6 +282,7 @@ export default function LoginPage() {
     }
   }
   const matchState = passwordMatchState(password, confirmPassword);
+  const emailFix = mode === "sign-up" && emailLeft ? suggestEmailFix(email) : null;
 
   return (
     <main id="main-content" tabIndex={-1} className="auth-shell">
@@ -320,13 +324,27 @@ export default function LoginPage() {
               inputMode="email"
               required
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                setEmailLeft(false);
+              }}
+              onBlur={() => setEmailLeft(true)}
               autoComplete="email"
               autoCapitalize="none"
               spellCheck={false}
               aria-invalid={error ? true : undefined}
-              aria-describedby={error ? "auth-error" : undefined}
+              aria-describedby={error ? "auth-error" : emailFix ? "auth-email-fix" : undefined}
             />
+            {/* Always in the page on sign-up, so screen readers hear it change. */}
+            {mode === "sign-up" && (
+              <div id="auth-email-fix" role="status">
+                {emailFix && (
+                  <button type="button" className="auth-resend" onClick={() => setEmail(emailFix)}>
+                    Did you mean {emailFix}?
+                  </button>
+                )}
+              </div>
+            )}
           </div>
 
           <PasswordField

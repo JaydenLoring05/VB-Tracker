@@ -45,6 +45,12 @@
   text-transform: uppercase;
 }
 
+.today-adjust {
+  margin: var(--sp-3) 0 0;
+  text-align: center;
+  font-size: var(--fs-sm);
+}
+
 .dashboard-streak {
   display: inline-flex;
   align-items: center;

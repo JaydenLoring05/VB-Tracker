@@ -10,6 +10,7 @@ import { InstallPrompt } from "@/components/pwa/InstallPrompt";
 import { TrackerProvider } from "@/context/TrackerContext";
 import { nextFreeWorkoutAt } from "@/lib/access";
 import { readBillingConfig, type BillingStatus } from "@/lib/billing";
+import { greetingFor } from "@/lib/greeting";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function AppLayout({
@@ -64,7 +65,7 @@ export default async function AppLayout({
         <Sidebar />
 
         <main id="main-content" tabIndex={-1} className="main">
-          <Topbar userEmail={user.email ?? "Athlete"} displayName={profile?.display_name} />
+          <Topbar userEmail={user.email ?? "Athlete"} displayName={profile?.display_name} greeting={greetingFor(user.created_at)} />
           <LoadErrorBanner />
           <ReferralRedeemer />
           <AccessGate nextFreeAt={nextFreeAt} status={status}>

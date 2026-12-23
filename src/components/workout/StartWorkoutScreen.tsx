@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { getWorkoutDays } from "@/data/workoutPlan";
 import { getExerciseTarget } from "@/lib/customProgram";
@@ -9,19 +9,44 @@ import { useStartWorkout } from "@/hooks/useStartWorkout";
 import { useTrackerContext } from "@/context/TrackerContext";
 import { useTrainingProfile } from "@/hooks/useTrainingProfile";
 import { useTodayName } from "@/hooks/useToday";
+import { clearStartTodayRequest, hasStartTodayRequest } from "@/lib/startToday";
 import { countAdaptations } from "@/lib/trainingProfile";
 import { TrainingProfileCard } from "@/components/workouts/TrainingProfileCard";
 
 export function StartWorkoutScreen() {
   const { week, teamOverride, substitutions } = useTrackerContext();
   const { effectiveProfile: trainingProfile } = useTrainingProfile();
-  const { loading, starting, openSession, startWorkout, resumeWorkout } = useStartWorkout();
+  const { loading, starting, checkFailed, openSession, startWorkout, resumeWorkout } = useStartWorkout();
   const today = useTodayName();
   const [pickedDay, setSelectedDay] = useState<string | null>(null);
+  // Opened from "Start Today's Workout": start it without a second tap.
+  const [autoStart, setAutoStart] = useState(() => hasStartTodayRequest());
   const selectedDay = pickedDay ?? today;
 
   const workoutDays = resolveWorkoutDays(getWorkoutDays(week), week, teamOverride, substitutions, trainingProfile);
   const day = workoutDays.find((d) => d.day === selectedDay) ?? workoutDays[0];
+
+  // Used up as soon as the page opens, so coming back here later never starts another one.
+  useEffect(() => clearStartTodayRequest(), []);
+
+  const canAutoStart = !openSession && !checkFailed && day.day === today && day.exercises.length > 0;
+  useEffect(() => {
+    if (!autoStart || loading || !today) return;
+    setAutoStart(false);
+    if (canAutoStart) void startWorkout(today);
+    // startWorkout is new on every render; this must run once per request.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoStart, loading, today, canAutoStart]);
+
+  if (autoStart || (starting && pickedDay === null)) {
+    return (
+      <div className="workout-mode-shell">
+        <div className="panel" role="status">
+          <p className="muted">Starting today&apos;s workout…</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="workout-mode-shell">
