@@ -8,6 +8,9 @@ import { createClient } from "@/lib/supabase/server";
 const EXPIRED_LINK_MESSAGE =
   "That confirmation link has expired, was already used, or was opened in a different browser than the one you signed up in. Try signing in below, or request a new confirmation email.";
 
+const EXPIRED_RESET_MESSAGE =
+  "That password reset link has expired or was already used. Enter your email below and tap Forgot password to get a new one.";
+
 function redirectWithError(origin: string, message: string) {
   return NextResponse.redirect(`${origin}/login?authError=${encodeURIComponent(message)}`);
 }
@@ -44,7 +47,7 @@ export async function GET(request: NextRequest) {
     const { data, error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type });
     if (error) {
       console.error("Failed to verify confirmation token", error);
-      return redirectWithError(origin, EXPIRED_LINK_MESSAGE);
+      return redirectWithError(origin, type === "recovery" ? EXPIRED_RESET_MESSAGE : EXPIRED_LINK_MESSAGE);
     }
     if (type === "recovery") {
       return NextResponse.redirect(`${origin}/auth/reset-password`);

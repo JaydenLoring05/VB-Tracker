@@ -30,4 +30,12 @@ describe("/auth/callback", () => {
     auth.verifyOtp.mockResolvedValue(account({ setup_pending: true }));
     expect(await open("token_hash=abc&type=recovery")).toBe("https://joinnextrep.com/auth/reset-password");
   });
+
+  it("tells someone with a used reset link how to get a new one", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    auth.verifyOtp.mockResolvedValue({ data: { user: null }, error: new Error("expired") });
+    const location = new URL((await open("token_hash=abc&type=recovery"))!);
+    expect(location.pathname).toBe("/login");
+    expect(location.searchParams.get("authError")).toContain("tap Forgot password");
+  });
 });
