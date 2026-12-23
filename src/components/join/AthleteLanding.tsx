@@ -238,13 +238,12 @@ export function AthleteLanding() {
         {/* 6. Parents & coaches */}
         <section className="landing-section" aria-labelledby="land-viewers">
           <div className="join-inner">
-            <ComingSoon />
             <h2 id="land-viewers" className="landing-section-title">
               Free access for parents &amp; coaches
             </h2>
             <p className="landing-section-lead">
-              Invite a parent or coach to a free, read-only view of your workouts, streak, test results and PRs. No
-              billing access, nothing to pay.
+              Send a parent or coach a free, read-only link to your recent workouts, training days and best jumps. They
+              don&apos;t need an account, and your pain, sleep and notes stay private.
             </p>
             <p className="muted">
               Coaching a whole team today? <Link href="/pilot">Start the free team pilot</Link> or{" "}
