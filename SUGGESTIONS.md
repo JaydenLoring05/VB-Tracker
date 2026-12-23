@@ -34,8 +34,7 @@ Rules for automated runs:
 | P-04 | Season- and practice-adaptive plan: season phases, practice intensity, match-day rules, double progression with "last time → today's target", weekly coach note | planned | me | L |
 | P-05 | Test days: jump, broad jump, sprint, pro-agility and Max Day, retest prompts, self-reported vs coach-verified | planned | me | L |
 | P-07 | Public athletic resume with a highlight video link, PDF export | planned | me | M |
-| P-09 | Three price tiers: Free (one workout a week), Athlete $14.99, Team $49 for up to 16 athletes; the site shows all three | building | me | M |
-| AD-01 | Save which ad or post a new account came from (our own link tags only), so ad money can be judged | building | me | S |
+| RF-03 | After an athlete's first finished workout, the summary shows their invite link to send to a teammate | building | me | S |
 | P-04a | Season phase changes the plan: off-season, preseason and in-season volume and intensity (uses P-03's saved phase) | new | me | M |
 | P-04b | Practice intensity and match-day rules: a hard practice makes the lift lighter; game day and the day before | new | me | M |
 | P-04c | Double progression: "last time → today's target" on each lift in Workout Mode | new | me | M |
@@ -47,8 +46,6 @@ Rules for automated runs:
 | F-43 | Plan days that fit 20-40 minutes, or keep the "20-60 minutes" copy on /join | new | your idea | M |
 | F-04 | Per-athlete overview page for coaches | new | me | M |
 | B-11 | Phone push reminders fail: `push_reminder_recipients` is missing from the production database; run v55 then v68 (needs SQL, no code change) | building | bug | S |
-| B-12 | New athletes who confirm by email skip onboarding: no position plan, no name, and an invite link never joins the team | building | bug | S |
-| B-15 | "See the app" on the athlete landing page opens the coach dashboard with a team pilot button | building | bug | S |
 | F-26 | "Pick one" groups: the coach lists options and the athlete does one | new | your idea | S |
 | F-27 | Programs that change by week (a max-test week, a rest week) and weight targets | new | your idea | L |
 | F-05 | Jump tracking over time (spike touch, set peak height); vertical and approach touch are covered by G-04 | new | me | M |
@@ -569,6 +566,10 @@ before this file became the backlog; `bug` rows are PRs titled `fix:`.
 | Item | Source | PR |
 | --- | --- | --- |
 | Landing page says parent and coach access is live, and lists what they see (B-14) | bug | #153 |
+| Accounts record which ad or post they came from, using our own link tags (AD-01) | me | #157 |
+| "See the app" on the athlete landing page opens the athlete side of the demo (B-15) | bug | #156 |
+| Three price tiers: Free, Athlete $14.99, Team $49 for up to 16 athletes (P-09) | me | #151 |
+| New athletes who confirm by email still get onboarding, and invite links join the team (B-12) | bug | #150 |
 | Patched Next.js, Sentry and other packages with known security holes (B-13) | bug | #152 |
 | A coach's own exercises in the Exercise Library (needs `schema_v59_team_exercises.sql`) (F-22) | me | #101 |
 | Weight targets as a percent of each athlete's estimated max (F-28) | coach feedback | #83 |
