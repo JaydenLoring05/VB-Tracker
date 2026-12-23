@@ -34,7 +34,7 @@ Rules for automated runs:
 | P-04 | Season- and practice-adaptive plan: season phases, practice intensity, match-day rules, double progression with "last time → today's target", weekly coach note | planned | me | L |
 | P-05 | Test days: jump, broad jump, sprint, pro-agility and Max Day, retest prompts, self-reported vs coach-verified | planned | me | L |
 | P-07 | Public athletic resume with a highlight video link, PDF export | planned | me | M |
-| RF-03 | After an athlete's first finished workout, the summary shows their invite link to send to a teammate | building | me | S |
+| RF-04 | An athlete whose friend signs up with their link gets one free week too, once | building | me | S |
 | P-04a | Season phase changes the plan: off-season, preseason and in-season volume and intensity (uses P-03's saved phase) | new | me | M |
 | P-04b | Practice intensity and match-day rules: a hard practice makes the lift lighter; game day and the day before | new | me | M |
 | P-04c | Double progression: "last time → today's target" on each lift in Workout Mode | new | me | M |
@@ -566,6 +566,7 @@ before this file became the backlog; `bug` rows are PRs titled `fix:`.
 | Item | Source | PR |
 | --- | --- | --- |
 | Landing page says parent and coach access is live, and lists what they see (B-14) | bug | #153 |
+| After an athlete's first finished workout, the summary offers their invite link (RF-03) | me | #159 |
 | Accounts record which ad or post they came from, using our own link tags (AD-01) | me | #157 |
 | "See the app" on the athlete landing page opens the athlete side of the demo (B-15) | bug | #156 |
 | Three price tiers: Free, Athlete $14.99, Team $49 for up to 16 athletes (P-09) | me | #151 |

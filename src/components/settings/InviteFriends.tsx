@@ -16,8 +16,9 @@ export function InviteFriends() {
     <section className="panel invite-friends">
       <h2>Invite friends</h2>
       <p className="muted">
-        Friends who sign up with your code get an extra {REFERRAL_TRIAL_BONUS_DAYS}-day free trial. You get{" "}
-        {XP_PER_REFERRAL} XP for each one and the Recruiter badge.
+        Friends who sign up with your code get an extra {REFERRAL_TRIAL_BONUS_DAYS}-day free trial. When the first one
+        joins, you get {REFERRAL_TRIAL_BONUS_DAYS} free days on the athlete plan too. Every friend also earns you{" "}
+        {XP_PER_REFERRAL} XP, and you get the Recruiter badge.
       </p>
       <p className="invite-code">
         Your code <strong>{code}</strong>
