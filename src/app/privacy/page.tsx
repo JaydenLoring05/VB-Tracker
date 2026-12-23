@@ -76,6 +76,11 @@ export default function PrivacyPage() {
             <strong>Activity:</strong> when you were last active in the app.
           </li>
           <li>
+            <strong>How you found us:</strong> if you came from one of our ads or posts and are 13 or
+            older, the name of that ad or post (for example &ldquo;tiktok&rdquo;), saved with your
+            account so we know which ones work. We don&apos;t send it to the ad company.
+          </li>
+          <li>
             <strong>Pilot applications:</strong> if a coach applies for the founding team pilot, we
             store the name, email, team or club name, level, roster size, current tracking method,
             and any notes they type into the form. We use these only to reply to the application.
@@ -85,7 +90,7 @@ export default function PrivacyPage() {
         <h2>Cookies and tracking</h2>
         <p>
           We use cookies only to keep you signed in, and your browser stores which of your teams
-          you last had open. We do not run advertising trackers or third-party analytics.
+          you last had open and which of our ads or posts brought you here. We do not run advertising trackers or third-party analytics.
         </p>
 
         <h2>Who can see your data</h2>

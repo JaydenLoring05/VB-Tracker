@@ -21,6 +21,7 @@ import {
 } from "@/lib/guardian";
 import { MIN_PASSWORD_LENGTH, newPasswordProblem, passwordMatchState } from "@/lib/passwordForm";
 import { normalizeReferralCode, REFERRAL_KEY } from "@/lib/referral";
+import { parseSignupSource, SIGNUP_SOURCE_KEY } from "@/lib/signupSource";
 import { createClient } from "@/lib/supabase/client";
 
 import "@/styles/auth.css";
@@ -203,11 +204,15 @@ export default function LoginPage() {
     const invite = pendingInvite();
     const ageMetadata = ageResult?.ok ? signupAgeMetadata(ageResult.fields) : {};
     let referral: string | null = null;
+    let source: string | null = null;
     try {
       referral = normalizeReferralCode(window.localStorage.getItem(REFERRAL_KEY));
+      source = parseSignupSource(window.localStorage.getItem(SIGNUP_SOURCE_KEY));
     } catch {
-      // Storage blocked: sign up without a referral.
+      // Storage blocked: sign up without a referral or a source.
     }
+    // Nothing extra is kept about a child under 13 (AD-01).
+    if (ageResult?.ok && ageResult.fields.under_13) source = null;
     const { data, error: signUpError } = await supabase.auth.signUp({
       email,
       password,
@@ -220,7 +225,8 @@ export default function LoginPage() {
           [SETUP_PENDING_KEY]: true,
           ...ageMetadata,
           ...(invite ? { pending_invite: invite } : {}),
-          ...(referral ? { pending_referral: referral } : {})
+          ...(referral ? { pending_referral: referral } : {}),
+          ...(source ? { signup_source: source } : {})
         }
       }
     });
