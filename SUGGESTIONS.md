@@ -34,7 +34,6 @@ Rules for automated runs:
 | P-04 | Season- and practice-adaptive plan: season phases, practice intensity, match-day rules, double progression with "last time → today's target", weekly coach note | planned | me | L |
 | P-05 | Test days: jump, broad jump, sprint, pro-agility and Max Day, retest prompts, self-reported vs coach-verified | planned | me | L |
 | P-07 | Public athletic resume with a highlight video link, PDF export | planned | me | M |
-| P-09 | Three price tiers: Free (one workout a week), Athlete $14.99, Team $49 for up to 16 athletes; the site shows all three | building | me | M |
 | P-04a | Season phase changes the plan: off-season, preseason and in-season volume and intensity (uses P-03's saved phase) | new | me | M |
 | P-04b | Practice intensity and match-day rules: a hard practice makes the lift lighter; game day and the day before | new | me | M |
 | P-04c | Double progression: "last time → today's target" on each lift in Workout Mode | new | me | M |
@@ -46,7 +45,6 @@ Rules for automated runs:
 | F-43 | Plan days that fit 20-40 minutes, or keep the "20-60 minutes" copy on /join | new | your idea | M |
 | F-04 | Per-athlete overview page for coaches | new | me | M |
 | B-11 | Phone push reminders fail: `push_reminder_recipients` is missing from the production database; run v55 then v68 (needs SQL, no code change) | building | bug | S |
-| B-12 | New athletes who confirm by email skip onboarding: no position plan, no name, and an invite link never joins the team | building | bug | S |
 | F-26 | "Pick one" groups: the coach lists options and the athlete does one | new | your idea | S |
 | F-27 | Programs that change by week (a max-test week, a rest week) and weight targets | new | your idea | L |
 | F-05 | Jump tracking over time (spike touch, set peak height); vertical and approach touch are covered by G-04 | new | me | M |
@@ -565,6 +563,8 @@ before this file became the backlog; `bug` rows are PRs titled `fix:`.
 
 | Item | Source | PR |
 | --- | --- | --- |
+| Three price tiers: Free (one workout a week), Athlete $14.99, Team $49 for up to 16 athletes (P-09) | me | #151 |
+| New athletes who confirm by email go through onboarding and join their team (B-12) | bug | #150 |
 | A coach's own exercises in the Exercise Library (needs `schema_v59_team_exercises.sql`) (F-22) | me | #101 |
 | Weight targets as a percent of each athlete's estimated max (F-28) | coach feedback | #83 |
 | A day built from more than one program: add a day from another program in the plan builder (F-24) | me | #87 |
