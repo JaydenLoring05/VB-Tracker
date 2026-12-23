@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 
 import { AccessGate } from "@/components/layout/AccessGate";
+import { InviteWeekClaimer } from "@/components/layout/InviteWeekClaimer";
 import { LoadErrorBanner } from "@/components/layout/LoadErrorBanner";
 import { ReferralRedeemer } from "@/components/layout/ReferralRedeemer";
 import { Sidebar } from "@/components/layout/Sidebar";
@@ -8,8 +9,9 @@ import { SyncErrorToast } from "@/components/layout/SyncErrorToast";
 import { Topbar } from "@/components/layout/Topbar";
 import { InstallPrompt } from "@/components/pwa/InstallPrompt";
 import { TrackerProvider } from "@/context/TrackerContext";
-import { needsPlan } from "@/lib/access";
-import { readBillingConfig, type BillingStatus } from "@/lib/billing";
+import { nextFreeWorkoutAt } from "@/lib/access";
+import { hasPaidAccess, readBillingConfig, type BillingStatus } from "@/lib/billing";
+import { greetingFor } from "@/lib/greeting";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function AppLayout({
@@ -35,25 +37,27 @@ export default async function AppLayout({
     billingEnabled
       ? supabase.from("athlete_billing").select("status").eq("user_id", user.id).maybeSingle()
       : Promise.resolve(null),
-    // The first workout is free: count finished ones so the paywall waits for workout 2.
+    // The free tier is one workout a week: when did they last finish one?
     billingEnabled
       ? supabase
           .from("workout_sessions")
-          .select("id", { count: "exact", head: true })
+          .select("ended_at")
           .eq("user_id", user.id)
           .not("ended_at", "is", null)
+          .order("ended_at", { ascending: false })
+          .limit(1)
+          .maybeSingle()
       : Promise.resolve(null)
   ]);
 
-  // P-02: after the free trial, solo athletes need a plan. See needsPlan for who's exempt.
+  // P-09: solo athletes without a plan get one workout a week. See nextFreeWorkoutAt for who's exempt.
   const status = (billing?.data?.status as BillingStatus | undefined) ?? null;
-  const locked = needsPlan({
+  const nextFreeAt = nextFreeWorkoutAt({
     billingEnabled,
     onTeam: (membership?.data?.length ?? 0) > 0,
     status,
-    // A failed count counts as zero finished: the first workout stays open rather than locking.
-    finishedWorkouts: finished?.count ?? 0,
-    billingLoadFailed: Boolean(membership?.error || billing?.error)
+    lastFinishedAt: (finished?.data?.ended_at as string | undefined) ?? null,
+    loadFailed: Boolean(membership?.error || billing?.error || finished?.error)
   });
 
   return (
@@ -62,10 +66,11 @@ export default async function AppLayout({
         <Sidebar />
 
         <main id="main-content" tabIndex={-1} className="main">
-          <Topbar userEmail={user.email ?? "Athlete"} displayName={profile?.display_name} />
+          <Topbar userEmail={user.email ?? "Athlete"} displayName={profile?.display_name} greeting={greetingFor(user.created_at)} />
           <LoadErrorBanner />
           <ReferralRedeemer />
-          <AccessGate locked={locked} status={status}>
+          {hasPaidAccess(status) && <InviteWeekClaimer userId={user.id} />}
+          <AccessGate nextFreeAt={nextFreeAt} status={status}>
             {children}
           </AccessGate>
         </main>

@@ -1,13 +1,23 @@
 import { LogoutButton } from "@/components/auth/LogoutButton";
 
-export function Topbar({ userEmail, displayName: name }: { userEmail: string; displayName?: string | null }) {
+export function Topbar({
+  userEmail,
+  displayName: name,
+  greeting = "Welcome back"
+}: {
+  userEmail: string;
+  displayName?: string | null;
+  greeting?: string;
+}) {
   const displayName = name && name.trim() ? name.trim() : userEmail.split("@")[0];
   const initial = displayName.charAt(0).toUpperCase();
 
   return (
     <header className="topbar">
       <div>
-        <h1>Welcome back, {displayName}</h1>
+        <h1>
+          {greeting}, {displayName}
+        </h1>
         <p>Your training and progress in one place.</p>
       </div>
 

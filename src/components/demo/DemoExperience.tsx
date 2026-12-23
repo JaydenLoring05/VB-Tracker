@@ -57,6 +57,11 @@ export function DemoExperience() {
   const [tourOpen, setTourOpen] = useState(false);
 
   useEffect(() => {
+    // The athlete landing page links to /demo?view=athlete, so a player sees
+    // their own side first instead of the coach dashboard (B-15).
+    const wanted = new URLSearchParams(window.location.search).get("view");
+    const start = VIEWS.find((option) => option.id === wanted);
+    if (start) setView(start.id);
     setData(buildDemoData());
   }, []);
 
@@ -106,7 +111,7 @@ export function DemoExperience() {
 
   return (
     <div className="demo-page">
-      <DemoBanner onStartTour={startTour} />
+      <DemoBanner onStartTour={startTour} forAthlete={view !== "coach"} />
 
       <main id="main-content" tabIndex={-1} className="demo-main" onClickCapture={interceptAppLinks}>
         {!data || !demoValue ? (
@@ -167,13 +172,15 @@ export function DemoExperience() {
               </div>
 
               <section className="panel demo-closing">
-                <h2>Ready to run this with your own team?</h2>
+                <h2>{view === "coach" ? "Ready to run this with your own team?" : "Ready for your own plan?"}</h2>
                 <p className="muted">
-                  Set up your roster in minutes. Free for 30 days, no credit card.
+                  {view === "coach"
+                    ? "Set up your roster in minutes. Free for 30 days, no credit card."
+                    : "Answer a few questions and your first workout is ready. One workout a week is free, no card."}
                 </p>
                 <div className="demo-closing-actions">
                   <Link href="/login?mode=sign-up" className="demo-cta">
-                    Start Free Team Pilot
+                    {view === "coach" ? "Start Free Team Pilot" : "Start Free"}
                   </Link>
                   <Link href="/" className="demo-secondary-link">
                     Back to the NextRep home page
@@ -186,7 +193,7 @@ export function DemoExperience() {
       </main>
 
       <DemoTour open={tourOpen && view === "coach"} onClose={closeTour} />
-      <DemoSignupPrompt feature={promptFeature} onClose={closePrompt} />
+      <DemoSignupPrompt feature={promptFeature} onClose={closePrompt} forAthlete={view !== "coach"} />
     </div>
   );
 }

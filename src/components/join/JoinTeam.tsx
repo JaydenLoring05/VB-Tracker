@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
 import { Brand } from "@/components/shared/Brand";
+import { needsSetup } from "@/lib/accountSetup";
 import { joinErrorMessage, normalizeInviteCode, PENDING_INVITE_KEY } from "@/lib/invite";
 import { createClient } from "@/lib/supabase/client";
 
@@ -55,7 +56,11 @@ export function JoinTeam({ rawCode }: { rawCode: string }) {
 
       const { data } = await supabase.auth.getUser();
       if (cancelled) return;
-      if (data.user) {
+      if (data.user && needsSetup(data.user.user_metadata)) {
+        // New account: onboarding builds the plan, then joins this team.
+        remember(code);
+        router.replace("/onboarding");
+      } else if (data.user) {
         setState({ kind: "ready", teamName });
       } else {
         remember(code);
@@ -66,7 +71,7 @@ export function JoinTeam({ rawCode }: { rawCode: string }) {
     return () => {
       cancelled = true;
     };
-  }, [code, supabase]);
+  }, [code, router, supabase]);
 
   async function join() {
     if (!code || state.kind === "invalid" || state.kind === "checking") return;

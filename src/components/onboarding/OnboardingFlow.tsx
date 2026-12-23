@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useRef, useState } from "react";
 
 import { useTrackerContext } from "@/context/TrackerContext";
+import { needsSetup, SETUP_PENDING_KEY } from "@/lib/accountSetup";
 import { GuardianFields } from "@/components/guardian/GuardianFields";
 import {
   EMPTY_GUARDIAN_ANSWER,
@@ -140,6 +141,17 @@ export function OnboardingFlow() {
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, role, pendingInvite]);
+
+  // Setup is finished: the next sign-in goes to the dashboard, not back here.
+  useEffect(() => {
+    if (step !== "done") return;
+    const supabase = createClient();
+    supabase.auth.getUser().then(({ data }) => {
+      if (needsSetup(data.user?.user_metadata)) {
+        void supabase.auth.updateUser({ data: { [SETUP_PENDING_KEY]: null } });
+      }
+    });
+  }, [step]);
 
   // Each step replaces the last one in place, so move focus to the new step's heading:
   // keyboard and screen reader users would otherwise be left on a control that vanished.

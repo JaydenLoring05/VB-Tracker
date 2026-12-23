@@ -1,13 +1,14 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { checkoutFields, parsePlanInterval, priceIdFor, readBillingConfig, stripeForm } from "@/lib/billing";
+import { fetchSubscription, inviteWeekUsed } from "@/lib/inviteWeek";
 import { SITE_URL } from "@/lib/site";
 import { createClient } from "@/lib/supabase/server";
 
 // Starts Stripe Checkout for the athlete plan (F-37, P-02): monthly or annual
 // (body {"plan": "monthly" | "annual"}, monthly if missing) after a 7-day free
 // trial, or 14 days for an athlete who signed up with a friend's referral code
-// (RF-01). Off (503) until STRIPE_SECRET_KEY, STRIPE_PRICE_ID,
+// (RF-01), plus 7 once a friend has signed up with theirs (RF-04). Off (503) until STRIPE_SECRET_KEY, STRIPE_PRICE_ID,
 // STRIPE_WEBHOOK_SECRET and BILLING_SECRET are all set in Vercel. Annual also
 // needs STRIPE_ANNUAL_PRICE_ID; without it an annual request gets 409.
 
@@ -35,17 +36,38 @@ export async function POST(request: NextRequest) {
   const priceId = priceIdFor(config, parsePlanInterval(body?.plan));
   if (!priceId) return json({ ok: false, error: "plan_unavailable" }, 409);
 
-  // RLS lets the athlete read their own referral row. Any error (no row, or
-  // schema_v64 not run yet) means the normal trial.
-  const { data: referral } = await supabase.from("referrals").select("id").eq("referred_id", user.id).maybeSingle();
+  // A successful empty result means no referral. A failed read leaves trial terms unknown.
+  const { data: referral, error: referralError } = await supabase.from("referrals").select("id").eq("referred_id", user.id).maybeSingle();
+
+  if (referralError) return json({ ok: false, error: "eligibility_unavailable" }, 503);
 
   // One free trial per athlete (P-02): anyone who has had a subscription
   // before (canceled, or a failed payment) starts paying right away.
-  const { data: previous } = await supabase
+  const { data: previous, error: historyError } = await supabase
     .from("athlete_billing")
     .select("stripe_subscription_id")
     .eq("user_id", user.id)
     .maybeSingle();
+
+  if (historyError) return json({ ok: false, error: "eligibility_unavailable" }, 503);
+
+  // A friend signed up with this athlete's code (RF-04): one free week, once.
+  const { data: invite, error: inviteError } = await supabase
+    .from("referrals")
+    .select("id")
+    .eq("referrer_id", user.id)
+    .limit(1)
+    .maybeSingle();
+
+  if (inviteError) return json({ ok: false, error: "eligibility_unavailable" }, 503);
+
+  // If the old plan can't be read, count the week as used: they can still pay,
+  // and nobody gets it twice.
+  let usedInviteWeek = false;
+  if (invite && previous?.stripe_subscription_id) {
+    const subscription = await fetchSubscription(config.stripeSecretKey, previous.stripe_subscription_id);
+    usedInviteWeek = !subscription || inviteWeekUsed(subscription);
+  }
 
   const response = await fetch("https://api.stripe.com/v1/checkout/sessions", {
     method: "POST",
@@ -59,6 +81,8 @@ export async function POST(request: NextRequest) {
       email: user.email,
       siteUrl: SITE_URL,
       referred: Boolean(referral),
+      invited: Boolean(invite),
+      inviteWeekUsed: usedInviteWeek,
       hadPlan: Boolean(previous?.stripe_subscription_id)
     }))
   });

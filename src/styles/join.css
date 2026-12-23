@@ -193,9 +193,9 @@
     grid-template-columns: repeat(2, 1fr);
   }
 
-  /* Monthly only (annual switched off): one card, not half a grid. */
-  .join-plans-single {
-    grid-template-columns: minmax(0, 440px);
+  /* Free, Athlete and Team side by side (a fourth card wraps when annual is on). */
+  .join-plans-tiers {
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   }
 }
 

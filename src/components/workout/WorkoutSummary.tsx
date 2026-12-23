@@ -9,6 +9,8 @@ import { formatSetValue } from "@/lib/exerciseMeasure";
 import { formatDuration } from "@/lib/time";
 import { WorkoutSet } from "@/types";
 
+import { InviteTeammate } from "./InviteTeammate";
+
 const RPE_SCALE = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
 export function WorkoutSummary({
@@ -78,6 +80,8 @@ export function WorkoutSummary({
           <h2>{totalVolume > 0 ? totalVolume.toLocaleString() : "--"}</h2>
         </div>
       </div>
+
+      <InviteTeammate />
 
       {exerciseNames.length > 0 && (
         <div className="workout-summary-list">

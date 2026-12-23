@@ -7,7 +7,9 @@ import Link from "next/link";
 import { GuardianFields } from "@/components/guardian/GuardianFields";
 import { Brand } from "@/components/shared/Brand";
 import { PasswordField } from "@/components/shared/PasswordField";
+import { needsSetup, saveNameFromAccount, SETUP_PENDING_KEY } from "@/lib/accountSetup";
 import { authErrorMessage } from "@/lib/authErrors";
+import { suggestEmailFix } from "@/lib/emailTypo";
 import { normalizeInviteCode, PENDING_INVITE_KEY } from "@/lib/invite";
 import { googleOAuthRedirectTo, isGoogleSignInEnabled } from "@/lib/googleAuth";
 import {
@@ -19,6 +21,7 @@ import {
 } from "@/lib/guardian";
 import { MIN_PASSWORD_LENGTH, newPasswordProblem, passwordMatchState } from "@/lib/passwordForm";
 import { normalizeReferralCode, REFERRAL_KEY } from "@/lib/referral";
+import { parseSignupSource, SIGNUP_SOURCE_KEY } from "@/lib/signupSource";
 import { createClient } from "@/lib/supabase/client";
 
 import "@/styles/auth.css";
@@ -44,6 +47,8 @@ export default function LoginPage() {
   const [mode, setMode] = useState<Mode>("sign-in");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  // Only after they leave the field, so nothing pops up mid-typing.
+  const [emailLeft, setEmailLeft] = useState(false);
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   // Sign-up only: age, and a parent's consent under 13, before the account exists (N-03).
@@ -100,7 +105,8 @@ export default function LoginPage() {
     const supabase = createClient();
     const { error: resendError } = await supabase.auth.resend({
       type: "signup",
-      email: email.trim()
+      email: email.trim(),
+      options: { emailRedirectTo: `${window.location.origin}/auth/callback` }
     });
 
     if (resendError) {
@@ -165,7 +171,7 @@ export default function LoginPage() {
     const supabase = createClient();
 
     if (mode === "sign-in") {
-      const { error: signInError } = await supabase.auth.signInWithPassword({
+      const { data: signedIn, error: signInError } = await supabase.auth.signInWithPassword({
         email,
         password
       });
@@ -174,6 +180,15 @@ export default function LoginPage() {
 
       if (signInError) {
         setError(authErrorMessage(signInError));
+        return;
+      }
+
+      // Confirmed by email but never set up: build the plan first. Onboarding
+      // also joins the team from a pending invite.
+      if (needsSetup(signedIn.user?.user_metadata)) {
+        await saveNameFromAccount(supabase, signedIn.user);
+        router.push("/onboarding");
+        router.refresh();
         return;
       }
 
@@ -189,19 +204,29 @@ export default function LoginPage() {
     const invite = pendingInvite();
     const ageMetadata = ageResult?.ok ? signupAgeMetadata(ageResult.fields) : {};
     let referral: string | null = null;
+    let source: string | null = null;
     try {
       referral = normalizeReferralCode(window.localStorage.getItem(REFERRAL_KEY));
+      source = parseSignupSource(window.localStorage.getItem(SIGNUP_SOURCE_KEY));
     } catch {
-      // Storage blocked: sign up without a referral.
+      // Storage blocked: sign up without a referral or a source.
     }
+    // Nothing extra is kept about a child under 13 (AD-01).
+    if (ageResult?.ok && ageResult.fields.under_13) source = null;
     const { data, error: signUpError } = await supabase.auth.signUp({
       email,
       password,
       options: {
+        emailRedirectTo: `${window.location.origin}/auth/callback`,
         data: {
+          // Kept on the account: with email confirmation on there is no
+          // session yet, so the profile can't be saved until later.
+          full_name: name.trim(),
+          [SETUP_PENDING_KEY]: true,
           ...ageMetadata,
           ...(invite ? { pending_invite: invite } : {}),
-          ...(referral ? { pending_referral: referral } : {})
+          ...(referral ? { pending_referral: referral } : {}),
+          ...(source ? { signup_source: source } : {})
         }
       }
     });
@@ -263,6 +288,7 @@ export default function LoginPage() {
     }
   }
   const matchState = passwordMatchState(password, confirmPassword);
+  const emailFix = mode === "sign-up" && emailLeft ? suggestEmailFix(email) : null;
 
   return (
     <main id="main-content" tabIndex={-1} className="auth-shell">
@@ -304,13 +330,27 @@ export default function LoginPage() {
               inputMode="email"
               required
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                setEmailLeft(false);
+              }}
+              onBlur={() => setEmailLeft(true)}
               autoComplete="email"
               autoCapitalize="none"
               spellCheck={false}
               aria-invalid={error ? true : undefined}
-              aria-describedby={error ? "auth-error" : undefined}
+              aria-describedby={error ? "auth-error" : emailFix ? "auth-email-fix" : undefined}
             />
+            {/* Always in the page on sign-up, so screen readers hear it change. */}
+            {mode === "sign-up" && (
+              <div id="auth-email-fix" role="status">
+                {emailFix && (
+                  <button type="button" className="auth-resend" onClick={() => setEmail(emailFix)}>
+                    Did you mean {emailFix}?
+                  </button>
+                )}
+              </div>
+            )}
           </div>
 
           <PasswordField

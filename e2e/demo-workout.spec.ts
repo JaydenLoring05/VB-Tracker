@@ -31,7 +31,36 @@ test("Workout Mode logs a set, flags a PR and finishes on /demo", async ({ page 
 
   await page.getByRole("button", { name: "Finish Workout" }).click();
   await expect(page.getByText(/Workout complete/i)).toBeVisible();
+
+  // The first finished workout offers the invite link (RF-03); the demo has no account to invite from.
+  await page.getByRole("button", { name: "Invite a teammate" }).click();
+  await expect(page.getByText("Not available in the demo: Inviting a teammate.")).toBeVisible();
+  await page.getByRole("button", { name: "Keep exploring" }).click();
+
   await page.getByRole("button", { name: "Back to Dashboard" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Athlete view" })).toBeVisible();
   await expect(page).toHaveURL(/\/demo$/);
+});
+
+test("Workout controls fit narrow phones without horizontal scrolling", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/demo");
+  await page.getByRole("button", { name: "Workout Mode", exact: true }).click();
+  await expect(page.getByPlaceholder("Weight")).toBeVisible();
+  await page.evaluate(() => document.fonts.ready.then(() => true));
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    for (const field of ["Weight", "Reps"]) {
+      const box = await page.getByPlaceholder(field).boundingBox();
+      expect(box).not.toBeNull();
+      expect(box!.x).toBeGreaterThanOrEqual(0);
+      expect(box!.x + box!.width).toBeLessThanOrEqual(width);
+    }
+  }
+  await page.getByPlaceholder("Weight").fill("160");
+  await page.getByPlaceholder("Reps").fill("5");
+  await page.getByRole("button", { name: /Log Set/ }).click();
+  await expect(page.getByText("NEW PR")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });

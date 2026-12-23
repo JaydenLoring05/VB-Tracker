@@ -28,6 +28,7 @@ import {
   PLAN_OPTIONS
 } from "@/lib/billing";
 import { CONTACT_EMAIL } from "@/lib/contact";
+import { PAID_PRICE, PILOT_DAYS, PILOT_ROSTER_LIMIT } from "@/lib/pilot";
 
 /**
  * The athlete landing page (P-01), shown at / and /join. Section order and
@@ -140,12 +141,12 @@ export function AthleteLanding() {
               <Link href={SIGN_UP} className="btn btn-lg">
                 {TRIAL_CTA} <ArrowRight size={18} aria-hidden="true" />
               </Link>
-              <Link href="/demo" className="btn ghost btn-lg">
+              <Link href="/demo?view=athlete" className="btn ghost btn-lg">
                 See the app
               </Link>
             </div>
             <p className="muted join-hero-note">
-              Then {PLAN_OPTIONS.monthly.priceLabel}
+              One workout a week is free, no card. Your full week is {PLAN_OPTIONS.monthly.priceLabel} after the trial
               {ANNUAL_PLAN_ON && `, or save ${ANNUAL_SAVE_PERCENT}% yearly`}. Cancel anytime.
             </p>
           </div>
@@ -237,13 +238,12 @@ export function AthleteLanding() {
         {/* 6. Parents & coaches */}
         <section className="landing-section" aria-labelledby="land-viewers">
           <div className="join-inner">
-            <ComingSoon />
             <h2 id="land-viewers" className="landing-section-title">
               Free access for parents &amp; coaches
             </h2>
             <p className="landing-section-lead">
-              Invite a parent or coach to a free, read-only view of your workouts, streak, test results and PRs. No
-              billing access, nothing to pay.
+              Send a parent or coach a free, read-only link to your recent workouts, training days and best jumps. They
+              don&apos;t need an account, and your pain, sleep and notes stay private.
             </p>
             <p className="muted">
               Coaching a whole team today? <Link href="/pilot">Start the free team pilot</Link> or{" "}
@@ -273,13 +273,25 @@ export function AthleteLanding() {
         <section id="pricing" className="landing-section" aria-labelledby="land-price">
           <div className="join-inner">
             <h2 id="land-price" className="landing-section-title">
-              {ANNUAL_PLAN_ON ? "Pick your plan" : "One simple price"}
+              Start free. Upgrade when you&apos;re ready.
             </h2>
             <p className="landing-section-lead">
-              {ANNUAL_PLAN_ON ? "Both start" : "Starts"} with a {ATHLETE_PLAN.trialDays}-day free trial and includes
-              everything.
+              One workout a week costs nothing. The full plan starts with a {ATHLETE_PLAN.trialDays}-day free trial.
             </p>
-            <ul className={ANNUAL_PLAN_ON ? "join-plans" : "join-plans join-plans-single"}>
+            <ul className="join-plans join-plans-tiers">
+              <li className="panel join-price-card">
+                <p className="join-plan-head">
+                  <span className="micro micro-gold">Free</span>
+                </p>
+                <p className="join-price">
+                  <span className="join-price-amount">$0</span>
+                </p>
+                <p className="join-price-trial">One workout a week, no card</p>
+                <p className="muted">Built for your position, with jump and PR tracking.</p>
+                <Link href={SIGN_UP} className="btn ghost">
+                  Start free
+                </Link>
+              </li>
               {ANNUAL_PLAN_ON && (
               <li className="panel join-price-card join-plan-featured">
                 <p className="join-plan-head">
@@ -299,7 +311,7 @@ export function AthleteLanding() {
               )}
               <li className={ANNUAL_PLAN_ON ? "panel join-price-card" : "panel join-price-card join-plan-featured"}>
                 <p className="join-plan-head">
-                  <span className="micro micro-gold">{PLAN_OPTIONS.monthly.name}</span>
+                  <span className="micro micro-gold">{ANNUAL_PLAN_ON ? PLAN_OPTIONS.monthly.name : "Athlete"}</span>
                 </p>
                 <p className="join-price">
                   <span className="join-price-amount">{PLAN_OPTIONS.monthly.amount}</span>
@@ -308,8 +320,23 @@ export function AthleteLanding() {
                 <p className="join-price-trial">
                   {MONTHLY_UNDER_A_DOLLAR_A_DAY ? "Less than $1 a day" : "Cancel anytime"}
                 </p>
+                <p className="muted">Your full week, adjusted around practice, games and sore spots.</p>
                 <Link href={SIGN_UP} className={ANNUAL_PLAN_ON ? "btn ghost" : "btn"}>
                   {TRIAL_CTA}
+                </Link>
+              </li>
+              <li className="panel join-price-card">
+                <p className="join-plan-head">
+                  <span className="micro micro-gold">Team</span>
+                </p>
+                <p className="join-price">
+                  <span className="join-price-amount">{PAID_PRICE}</span>
+                  <span className="muted">/month</span>
+                </p>
+                <p className="join-price-trial">Up to {PILOT_ROSTER_LIMIT} athletes, free for {PILOT_DAYS} days</p>
+                <p className="muted">The full plan for every athlete, plus a coach dashboard.</p>
+                <Link href="/pilot" className="btn ghost">
+                  Start a team pilot
                 </Link>
               </li>
             </ul>
@@ -324,9 +351,9 @@ export function AthleteLanding() {
                 ))}
               </ul>
               <p className="muted join-price-note">
-                Sign up, answer a few questions so we can build your plan, then start your trial. Cancel before it
-                ends and you pay nothing. On a team? Your coach&apos;s team covers you. Under 13? A parent or guardian
-                gives consent at sign-up.
+                Sign up, answer a few questions so we can build your plan, and your first workout is free. Start the
+                trial when you want your full week, and cancel before it ends to pay nothing. On a team? Your
+                coach&apos;s team covers you. Under 13? A parent or guardian gives consent at sign-up.
               </p>
             </div>
           </div>

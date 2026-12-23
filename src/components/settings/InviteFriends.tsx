@@ -1,38 +1,24 @@
 "use client";
 
 import { Share2 } from "lucide-react";
-import { useState } from "react";
 
 import { useReferrals } from "@/hooks/useReferrals";
-import { REFERRAL_TRIAL_BONUS_DAYS, referralLink, XP_PER_REFERRAL } from "@/lib/referral";
+import { useReferralShare } from "@/hooks/useReferralShare";
+import { REFERRAL_TRIAL_BONUS_DAYS, XP_PER_REFERRAL } from "@/lib/referral";
 
 /** Settings card with the athlete's (or coach's) referral code and link (RF-01). */
 export function InviteFriends() {
   const { code, signups } = useReferrals();
-  const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
+  const { link, state, share } = useReferralShare(code, `Use my code ${code} for an extra free week.`);
   if (!code) return null;
-
-  const link = referralLink(code);
-
-  async function share() {
-    try {
-      if (navigator.share) {
-        await navigator.share({ title: "Train with me on NextRep", text: `Use my code ${code} for an extra free week.`, url: link });
-        return;
-      }
-      await navigator.clipboard.writeText(link);
-      setState("copied");
-    } catch (error) {
-      setState(error instanceof DOMException && error.name === "AbortError" ? "idle" : "failed");
-    }
-  }
 
   return (
     <section className="panel invite-friends">
       <h2>Invite friends</h2>
       <p className="muted">
-        Friends who sign up with your code get an extra {REFERRAL_TRIAL_BONUS_DAYS}-day free trial. You get{" "}
-        {XP_PER_REFERRAL} XP for each one and the Recruiter badge.
+        Friends who sign up with your code get an extra {REFERRAL_TRIAL_BONUS_DAYS}-day free trial. When the first one
+        joins, you get {REFERRAL_TRIAL_BONUS_DAYS} free days on the athlete plan too. Every friend also earns you{" "}
+        {XP_PER_REFERRAL} XP, and you get the Recruiter badge.
       </p>
       <p className="invite-code">
         Your code <strong>{code}</strong>
