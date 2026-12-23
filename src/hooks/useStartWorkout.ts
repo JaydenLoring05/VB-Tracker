@@ -19,6 +19,8 @@ export function useStartWorkout() {
   const [openSession, setOpenSession] = useState<WorkoutSession | null>(null);
   const [loading, setLoading] = useState(true);
   const [starting, setStarting] = useState(false);
+  // Unknown whether a workout is in progress, so nothing should start on its own.
+  const [checkFailed, setCheckFailed] = useState(false);
 
   useEffect(() => {
     if (demo) {
@@ -42,6 +44,7 @@ export function useStartWorkout() {
           // Without this an athlete mid-workout would see "Start" instead of
           // "Continue" and could begin a duplicate session.
           console.error("Failed to check for an open workout session", error);
+          setCheckFailed(true);
           reportSyncError("Couldn't check for a workout in progress. Check your connection and refresh.");
         }
         setOpenSession(data as WorkoutSession | null);
@@ -91,5 +94,5 @@ export function useStartWorkout() {
     if (openSession) router.push(`/workout/${openSession.id}`);
   }
 
-  return { loading, starting, openSession, startWorkout, resumeWorkout };
+  return { loading, starting, checkFailed, openSession, startWorkout, resumeWorkout };
 }

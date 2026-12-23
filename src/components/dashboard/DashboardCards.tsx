@@ -24,8 +24,9 @@ import { useRecoveryStats } from "@/hooks/useRecoveryStats";
 import { usePushTrainingDays } from "@/hooks/usePushTrainingDays";
 import { useStartWorkout } from "@/hooks/useStartWorkout";
 import { useWorkoutProgress } from "@/hooks/useWorkoutProgress";
-import { todayWorkoutCta } from "@/lib/dashboardCta";
+import { START_WORKOUT_LABEL, todayWorkoutCta } from "@/lib/dashboardCta";
 import { exercisePreview, recoveryTipFor } from "@/lib/recoveryTips";
+import { requestStartToday } from "@/lib/startToday";
 
 const RECOVERY_COLOR: Record<string, string> = {
   Elite: "var(--green)",
@@ -41,7 +42,7 @@ const RECOVERY_COLOR: Record<string, string> = {
 export function DashboardCards() {
   const today = useTodayName();
   const todayISO = useTodayISO();
-  const { teamOverride, substitutions } = useTrackerContext();
+  const { teamOverride, substitutions, workoutDates } = useTrackerContext();
   const streak = useStreak();
   const { effectiveProfile: trainingProfile } = useTrainingProfile();
 
@@ -60,6 +61,8 @@ export function DashboardCards() {
   const badges = useBadges(trainingDays, referrals.signups);
   const cta = todayWorkoutCta(todayWorkout, Boolean(openSession), openSession?.id);
   const isRestDay = cta.isRestDay;
+  // Already trained today: let them look before starting a second workout.
+  const startsNow = cta.label === START_WORKOUT_LABEL && !workoutDates.includes(todayISO);
   const ringColor = RECOVERY_COLOR[status.label] ?? "var(--gold)";
   const phase = getPhase(week);
   const recentPRs = prs.slice(0, 3);
@@ -114,10 +117,28 @@ export function DashboardCards() {
             )}
 
         {cta.prominent ? (
-          <Link href={cta.href} className="btn dashboard-hero-cta">
-            {cta.label}
-            <ArrowRight size={22} aria-hidden="true" />
-          </Link>
+          <>
+            <Link
+              href={cta.href}
+              className="btn dashboard-hero-cta"
+              onClick={(event) => {
+                // A new tab opens the page as usual; only a plain tap starts the workout.
+                const newTab = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+                if (startsNow && !newTab) requestStartToday();
+              }}
+            >
+              {cta.label}
+              <ArrowRight size={22} aria-hidden="true" />
+            </Link>
+            {startsNow && (
+              <p className="muted today-adjust">
+                Something sore, or want another day?{" "}
+                <Link href={cta.href} className="dashboard-inline-link">
+                  Adjust it first
+                </Link>
+              </p>
+            )}
+          </>
         ) : (
           <Link href={cta.href} className="dashboard-inline-link">
             {cta.label}

@@ -1,7 +1,10 @@
 "use client";
 
 import { Share, X } from "lucide-react";
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+
+import { hidesInstallPrompt } from "@/lib/installPrompt";
 
 import "@/styles/pwa.css";
 
@@ -57,6 +60,7 @@ function isIosSafari(): boolean {
 }
 
 export function InstallPrompt() {
+  const pathname = usePathname();
   const [mode, setMode] = useState<Mode>("hidden");
   const deferredPrompt = useRef<BeforeInstallPromptEvent | null>(null);
 
@@ -109,7 +113,7 @@ export function InstallPrompt() {
     }
   }, []);
 
-  if (mode === "hidden") return null;
+  if (mode === "hidden" || hidesInstallPrompt(pathname)) return null;
 
   return (
     <aside className="install-banner" role="region" aria-label="Install NextRep">
