@@ -27,8 +27,8 @@ export function InviteTeammate() {
     <section className="workout-invite" aria-labelledby="workout-invite-heading">
       <h3 id="workout-invite-heading">First one done. Who&apos;s training with you?</h3>
       <p className="muted">
-        Send this to your setter, or whoever you play with. Their free trial is {REFERRAL_TRIAL_BONUS_DAYS} days longer
-        with your link.
+        Send this to your setter, or whoever you play with. When the first one joins, you each get{" "}
+        {REFERRAL_TRIAL_BONUS_DAYS} extra free days on the athlete plan.
       </p>
       <button type="button" onClick={() => (demo ? demo.requestSignup("Inviting a teammate") : share())}>
         <Share2 size={16} aria-hidden="true" /> Invite a teammate

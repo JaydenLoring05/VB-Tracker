@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
+import { INVITE_WEEK_KEY } from "@/lib/inviteWeek";
 import { REFERRAL_TRIAL_BONUS_DAYS } from "@/lib/referral";
 
 /**
@@ -111,6 +112,10 @@ export function checkoutFields(input: {
   siteUrl: string;
   /** Signed up with a friend's referral code (RF-01): one extra free week. */
   referred?: boolean;
+  /** A friend signed up with their code (RF-04): one free week, unless inviteWeekUsed. */
+  invited?: boolean;
+  /** They had that week on an earlier subscription. */
+  inviteWeekUsed?: boolean;
   /** Already had a subscription (P-02): no second free trial, billing starts now. */
   hadPlan?: boolean;
 }): Record<string, string | number> {
@@ -125,9 +130,12 @@ export function checkoutFields(input: {
     success_url: `${input.siteUrl}/settings?billing=success`,
     cancel_url: `${input.siteUrl}/settings?billing=canceled`
   };
-  if (!input.hadPlan) {
-    fields["subscription_data[trial_period_days]"] = ATHLETE_PLAN.trialDays + (input.referred ? REFERRAL_TRIAL_BONUS_DAYS : 0);
-  }
+  const giveInviteWeek = Boolean(input.invited && !input.inviteWeekUsed);
+  const trialDays =
+    (input.hadPlan ? 0 : ATHLETE_PLAN.trialDays + (input.referred ? REFERRAL_TRIAL_BONUS_DAYS : 0)) +
+    (giveInviteWeek ? REFERRAL_TRIAL_BONUS_DAYS : 0);
+  if (trialDays > 0) fields["subscription_data[trial_period_days]"] = trialDays;
+  if (giveInviteWeek || input.inviteWeekUsed) fields[`subscription_data[metadata][${INVITE_WEEK_KEY}]`] = "1";
   if (input.email) fields.customer_email = input.email;
   return fields;
 }

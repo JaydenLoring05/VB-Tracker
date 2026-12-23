@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 
 import { AccessGate } from "@/components/layout/AccessGate";
+import { InviteWeekClaimer } from "@/components/layout/InviteWeekClaimer";
 import { LoadErrorBanner } from "@/components/layout/LoadErrorBanner";
 import { ReferralRedeemer } from "@/components/layout/ReferralRedeemer";
 import { Sidebar } from "@/components/layout/Sidebar";
@@ -9,7 +10,7 @@ import { Topbar } from "@/components/layout/Topbar";
 import { InstallPrompt } from "@/components/pwa/InstallPrompt";
 import { TrackerProvider } from "@/context/TrackerContext";
 import { nextFreeWorkoutAt } from "@/lib/access";
-import { readBillingConfig, type BillingStatus } from "@/lib/billing";
+import { hasPaidAccess, readBillingConfig, type BillingStatus } from "@/lib/billing";
 import { greetingFor } from "@/lib/greeting";
 import { createClient } from "@/lib/supabase/server";
 
@@ -68,6 +69,7 @@ export default async function AppLayout({
           <Topbar userEmail={user.email ?? "Athlete"} displayName={profile?.display_name} greeting={greetingFor(user.created_at)} />
           <LoadErrorBanner />
           <ReferralRedeemer />
+          {hasPaidAccess(status) && <InviteWeekClaimer userId={user.id} />}
           <AccessGate nextFreeAt={nextFreeAt} status={status}>
             {children}
           </AccessGate>

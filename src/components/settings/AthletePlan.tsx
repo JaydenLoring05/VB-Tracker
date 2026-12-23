@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
 import { useTrackerContext } from "@/context/TrackerContext";
+import { useReferrals } from "@/hooks/useReferrals";
 import {
   ANNUAL_PER_MONTH,
   ANNUAL_SAVE_PERCENT,
@@ -15,6 +16,7 @@ import {
   PlanInterval,
   plansOnSale
 } from "@/lib/billing";
+import { REFERRAL_TRIAL_BONUS_DAYS } from "@/lib/referral";
 import { createClient } from "@/lib/supabase/client";
 
 /** Monthly only while the annual plan is switched off (ANNUAL_PLAN_ON). */
@@ -40,6 +42,7 @@ function shortDate(iso: string | null) {
 /** The athlete plan on Settings (F-37): start the trial, or manage it. */
 export function AthletePlan() {
   const { userId } = useTrackerContext();
+  const { signups } = useReferrals();
   const supabase = useMemo(() => createClient(), []);
   const router = useRouter();
   const [billing, setBilling] = useState<BillingRow | null>(null);
@@ -158,6 +161,11 @@ export function AthletePlan() {
               </label>
             ))}
           </fieldset>
+          )}
+          {signups > 0 && !billing?.stripe_subscription_id && (
+            <p className="muted">
+              A friend joined with your link, so checkout adds {REFERRAL_TRIAL_BONUS_DAYS} more free days to your trial.
+            </p>
           )}
           <button type="button" onClick={() => go("/api/billing/checkout")} disabled={busy}>
             {busy
