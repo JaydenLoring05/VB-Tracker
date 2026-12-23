@@ -66,6 +66,7 @@ Rules for automated runs:
 | A-01 | Split `TrackerContext.tsx` into smaller providers | new | your idea | L |
 | A-02 | One shared data-fetch hook in place of fetch-in-effect | new | your idea | M |
 | F-23 | Sections in a day, starting with a warm-up written once and added to every training day | new | me | M |
+| B-14 | The landing page still says "Coming soon" on free parent and coach access, which shipped in #136 | building | bug | S |
 | F-17 | Bring in a plan a coach already has (paste it, upload a sheet or doc, or a Google Sheets link) | new | coach feedback | L |
 | F-19 | Supersets in coach-built programs | new | coach feedback | M |
 | B-13 | Known security holes in the installed Next.js (16.2.9) and seven other packages; move to patched versions | building | bug | S |
