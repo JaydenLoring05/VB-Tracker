@@ -2,6 +2,7 @@
 
 import { CheckCircle2, ChevronLeft, ChevronRight, Trophy } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 
 import { Celebrate } from "@/components/shared/Celebrate";
@@ -80,6 +81,7 @@ export function WorkoutModeView({
     updateSessionRPE
   } = controller;
   const demo = useDemo();
+  const router = useRouter();
 
   const [exerciseIndex, setExerciseIndex] = useState(0);
   const [weight, setWeight] = useState("");
@@ -368,6 +370,8 @@ export function WorkoutModeView({
 
     setIsFinishing(true);
     const result = await finishWorkout(resolvedExercises);
+    // The layout decides the weekly free limit on the server, so have it look again.
+    if (result && !demo) router.refresh();
     setIsFinishing(false);
 
     if (result) {

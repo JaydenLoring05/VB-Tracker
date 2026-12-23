@@ -3,7 +3,7 @@
 NextRep has no in-app billing. A team starts on the free 30-day **pilot**
 (`teams.plan_tier = 'pilot'`). From day 25 the coach sees a dismissible banner
 with the pilot's end date and, if you've set a payment link, a
-**"Continue for $29/month"** button. After the coach pays, you move the team
+**"Continue for $49/month"** button. After the coach pays, you move the team
 to **paid** by hand with the SQL below. Nothing is ever blocked automatically:
 after day 30 the banner says the pilot has ended, and everything keeps working.
 
@@ -12,9 +12,9 @@ on the dashboard; nobody is blocked.
 
 ## 1. Set up the payment link (once)
 
-1. In Stripe (or any provider with hosted payment links), create a **$29/month
+1. In Stripe (or any provider with hosted payment links), create a **$49/month
    subscription** product and a **Payment Link** for it. In Stripe:
-   Product catalog → Add product → recurring, $29/month → Create payment link.
+   Product catalog → Add product → recurring, $49/month → Create payment link.
 2. In Vercel → Settings → Environment Variables, set
    `NEXT_PUBLIC_PAYMENT_LINK` to that link (it must start with `https://`) and
    redeploy. Without it, the banner shows but the button is hidden.

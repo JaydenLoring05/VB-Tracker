@@ -111,10 +111,10 @@ Vercel variables are under the project → Settings → Environment Variables
 ### Payment
 
 - [ ] `NEXT_PUBLIC_PAYMENT_LINK`: an `https://` link, for example a Stripe
-      Payment Link for $29/month. Without it, the pilot banner shows with no
+      Payment Link for $49/month. Without it, the pilot banner shows with no
       button. Moving a team to paid is manual: see
       [BILLING.md](BILLING.md). *Confirm:* on day 25 of the team's pilot the
-      coach sees "Continue for $29/month" and it opens the link.
+      coach sees "Continue for $49/month" and it opens the link.
 
 ### Optional
 
