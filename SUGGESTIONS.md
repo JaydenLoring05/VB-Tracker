@@ -33,7 +33,6 @@ Rules for automated runs:
 | --- | --- | --- | --- | --- |
 | P-04 | Season- and practice-adaptive plan: season phases, practice intensity, match-day rules, double progression with "last time → today's target", weekly coach note | planned | me | L |
 | P-05 | Test days: jump, broad jump, sprint, pro-agility and Max Day, retest prompts, self-reported vs coach-verified | planned | me | L |
-| P-07 | Public athletic resume with a highlight video link, PDF export (needs SQL) | building | me | M |
 | P-04a | Season phase changes the plan: off-season, preseason and in-season volume and intensity (uses P-03's saved phase) | new | me | M |
 | P-04b | Practice intensity and match-day rules: a hard practice makes the lift lighter; game day and the day before | new | me | M |
 | P-04c | Double progression: "last time → today's target" on each lift in Workout Mode | new | me | M |
@@ -44,7 +43,6 @@ Rules for automated runs:
 | F-42 | A true no-equipment version of the youth and beginner plans (bodyweight and bands only) | new | your idea | M |
 | F-43 | Plan days that fit 20-40 minutes, or keep the "20-60 minutes" copy on /join | new | your idea | M |
 | F-04 | Per-athlete overview page for coaches | new | me | M |
-| B-11 | Phone push reminders fail: `push_reminder_recipients` is missing from the production database; run v55 then v68 (needs SQL, no code change) | building | bug | S |
 | F-26 | "Pick one" groups: the coach lists options and the athlete does one | new | your idea | S |
 | F-27 | Programs that change by week (a max-test week, a rest week) and weight targets | new | your idea | L |
 | F-05 | Jump tracking over time (spike touch, set peak height); vertical and approach touch are covered by G-04 | new | me | M |
@@ -66,8 +64,6 @@ Rules for automated runs:
 | F-23 | Sections in a day, starting with a warm-up written once and added to every training day | new | me | M |
 | F-17 | Bring in a plan a coach already has (paste it, upload a sheet or doc, or a Google Sheets link) | new | coach feedback | L |
 | F-19 | Supersets in coach-built programs | new | coach feedback | M |
-| B-15 | First-run friction found with a real new account: "Start Today's Workout" opens a settings page, "Welcome back" for brand-new athletes, the install banner covers setup, Start and workout buttons, and nothing catches a mistyped sign-up email | building | bug | S |
-| B-16 | Found checking the app for the first Reel: inside Instagram's browser the install tip gives steps that don't exist, a used password reset link talks about "confirming" an account, and the Privacy Policy leaves out Resend and Stripe | building | bug | S |
 
 ## Details
 
@@ -565,6 +561,10 @@ before this file became the backlog; `bug` rows are PRs titled `fix:`.
 
 | Item | Source | PR |
 | --- | --- | --- |
+| Public athletic resume with a highlight video link and Save as PDF; covered in the privacy policy and the data download (schema v69) (P-07) | me | #146 |
+| Install tip inside Instagram's browser, the used reset link message, and Resend and Stripe in the privacy policy (B-16) | bug | #161 |
+| First-run friction: one-tap start, greeting, install banner, email typos (B-15) | bug | #155 |
+| Phone push reminders: the missing database function was added on 28 November (B-11) | bug | SQL only |
 | Landing page says parent and coach access is live, and lists what they see (B-14) | bug | #153 |
 | An athlete whose friend signs up with their link gets one free week too, once (RF-04) | me | #160 |
 | After an athlete's first finished workout, the summary offers their invite link (RF-03) | me | #159 |

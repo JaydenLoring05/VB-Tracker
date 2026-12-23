@@ -22,6 +22,7 @@ export const EXPORT_TABLES: { table: string; column: string }[] = [
   { table: "challenge_entries", column: "user_id" },
   // Read-only links shared with a parent or coach (only the token's hash is stored).
   { table: "viewer_links", column: "athlete_id" },
+  { table: "athlete_resumes", column: "athlete_id" },
   // Film tags a coach made about this athlete's plays.
   { table: "film_tags", column: "athlete_id" },
   // Teams this user created as a coach.

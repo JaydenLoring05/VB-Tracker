@@ -94,7 +94,7 @@ function ResumeBody({ resume }: { resume: PublicResume }) {
   const site = resume.highlightUrl ? highlightSite(resume.highlightUrl) : null;
   const teams = [
     resume.club ? { label: "Club", value: resume.club } : null,
-    resume.school ? { label: "High school", value: resume.school } : null
+    resume.school ? { label: "School", value: resume.school } : null
   ].filter((row): row is { label: string; value: string } => row !== null);
 
   // Heights and touches in feet and inches, the way coaches measure them, with the inches underneath.

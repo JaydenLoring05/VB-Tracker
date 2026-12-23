@@ -163,7 +163,7 @@ function ResumeCard({ form: savedForm, token, save, publish, unpublish }: Resume
             <input value={form.club} onChange={(e) => update("club", e.target.value)} maxLength={RESUME_LIMITS.club} />
           </label>
           <label>
-            High school
+            School
             <input
               value={form.school}
               onChange={(e) => update("school", e.target.value)}
