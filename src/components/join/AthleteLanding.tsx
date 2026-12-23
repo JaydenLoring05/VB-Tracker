@@ -141,7 +141,7 @@ export function AthleteLanding() {
               <Link href={SIGN_UP} className="btn btn-lg">
                 {TRIAL_CTA} <ArrowRight size={18} aria-hidden="true" />
               </Link>
-              <Link href="/demo" className="btn ghost btn-lg">
+              <Link href="/demo?view=athlete" className="btn ghost btn-lg">
                 See the app
               </Link>
             </div>
