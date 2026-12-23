@@ -68,7 +68,6 @@ Rules for automated runs:
 | F-23 | Sections in a day, starting with a warm-up written once and added to every training day | new | me | M |
 | F-17 | Bring in a plan a coach already has (paste it, upload a sheet or doc, or a Google Sheets link) | new | coach feedback | L |
 | F-19 | Supersets in coach-built programs | new | coach feedback | M |
-| B-15 | First-run friction found with a real new account: "Start Today's Workout" opens a settings page, "Welcome back" for brand-new athletes, the install banner covers setup, Start and workout buttons, and nothing catches a mistyped sign-up email | building | bug | S |
 
 ## Details
 
@@ -566,6 +565,7 @@ before this file became the backlog; `bug` rows are PRs titled `fix:`.
 
 | Item | Source | PR |
 | --- | --- | --- |
+| First-run fixes: one-tap start, first-day greeting, install banner off main buttons, sign-up email typos (B-15) | bug | #155 |
 | Landing page says parent and coach access is live, and lists what they see (B-14) | bug | #153 |
 | Patched Next.js, Sentry and other packages with known security holes (B-13) | bug | #152 |
 | A coach's own exercises in the Exercise Library (needs `schema_v59_team_exercises.sql`) (F-22) | me | #101 |
