@@ -1,31 +1,16 @@
 "use client";
 
 import { Share2 } from "lucide-react";
-import { useState } from "react";
 
 import { useReferrals } from "@/hooks/useReferrals";
-import { REFERRAL_TRIAL_BONUS_DAYS, referralLink, XP_PER_REFERRAL } from "@/lib/referral";
+import { useReferralShare } from "@/hooks/useReferralShare";
+import { REFERRAL_TRIAL_BONUS_DAYS, XP_PER_REFERRAL } from "@/lib/referral";
 
 /** Settings card with the athlete's (or coach's) referral code and link (RF-01). */
 export function InviteFriends() {
   const { code, signups } = useReferrals();
-  const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
+  const { link, state, share } = useReferralShare(code, `Use my code ${code} for an extra free week.`);
   if (!code) return null;
-
-  const link = referralLink(code);
-
-  async function share() {
-    try {
-      if (navigator.share) {
-        await navigator.share({ title: "Train with me on NextRep", text: `Use my code ${code} for an extra free week.`, url: link });
-        return;
-      }
-      await navigator.clipboard.writeText(link);
-      setState("copied");
-    } catch (error) {
-      setState(error instanceof DOMException && error.name === "AbortError" ? "idle" : "failed");
-    }
-  }
 
   return (
     <section className="panel invite-friends">

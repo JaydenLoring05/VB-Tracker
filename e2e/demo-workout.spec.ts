@@ -31,6 +31,12 @@ test("Workout Mode logs a set, flags a PR and finishes on /demo", async ({ page 
 
   await page.getByRole("button", { name: "Finish Workout" }).click();
   await expect(page.getByText(/Workout complete/i)).toBeVisible();
+
+  // The first finished workout offers the invite link (RF-03); the demo has no account to invite from.
+  await page.getByRole("button", { name: "Invite a teammate" }).click();
+  await expect(page.getByText("Not available in the demo: Inviting a teammate.")).toBeVisible();
+  await page.getByRole("button", { name: "Keep exploring" }).click();
+
   await page.getByRole("button", { name: "Back to Dashboard" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Athlete view" })).toBeVisible();
   await expect(page).toHaveURL(/\/demo$/);

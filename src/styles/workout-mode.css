@@ -292,6 +292,27 @@
   margin: var(--sp-6) 0;
 }
 
+.workout-invite {
+  margin-bottom: var(--sp-6);
+  padding: var(--sp-4);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.workout-invite h3,
+.workout-invite p {
+  margin: 0 0 var(--sp-3);
+}
+
+.workout-invite p:last-child {
+  margin: var(--sp-2) 0 0;
+}
+
+.workout-invite p:last-child:empty {
+  display: none;
+}
+
 .workout-summary-list h3 {
   margin: 0 0 var(--sp-3);
   color: var(--muted);
