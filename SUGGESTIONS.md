@@ -35,6 +35,7 @@ Rules for automated runs:
 | P-05 | Test days: jump, broad jump, sprint, pro-agility and Max Day, retest prompts, self-reported vs coach-verified | planned | me | L |
 | P-07 | Public athletic resume with a highlight video link, PDF export | planned | me | M |
 | P-09 | Three price tiers: Free (one workout a week), Athlete $14.99, Team $49 for up to 16 athletes; the site shows all three | building | me | M |
+| AD-01 | Save which ad or post a new account came from (our own link tags only), so ad money can be judged | building | me | S |
 | P-04a | Season phase changes the plan: off-season, preseason and in-season volume and intensity (uses P-03's saved phase) | new | me | M |
 | P-04b | Practice intensity and match-day rules: a hard practice makes the lift lighter; game day and the day before | new | me | M |
 | P-04c | Double progression: "last time → today's target" on each lift in Workout Mode | new | me | M |

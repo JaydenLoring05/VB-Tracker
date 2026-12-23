@@ -4,6 +4,7 @@ import { Manrope } from "next/font/google";
 import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
 import { SkipLink } from "@/components/shared/SkipLink";
 import { AnalyticsGate } from "@/components/monitoring/AnalyticsGate";
+import { SignupSourceCapture } from "@/components/monitoring/SignupSourceCapture";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
 
 import "./globals.css";
@@ -65,6 +66,7 @@ export default function RootLayout({
         {children}
         <ServiceWorkerRegister />
         <AnalyticsGate />
+        <SignupSourceCapture />
       </body>
     </html>
   );
