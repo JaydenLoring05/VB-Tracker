@@ -7,7 +7,15 @@ import { useEffect, useRef } from "react";
  * The friendly stand-in for anything that would write data. Uses a native
  * modal <dialog> so focus trapping, Escape and inert background come free.
  */
-export function DemoSignupPrompt({ feature, onClose }: { feature: string | null; onClose: () => void }) {
+export function DemoSignupPrompt({
+  feature,
+  onClose,
+  forAthlete = false
+}: {
+  feature: string | null;
+  onClose: () => void;
+  forAthlete?: boolean;
+}) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const open = feature !== null;
 
@@ -40,12 +48,16 @@ export function DemoSignupPrompt({ feature, onClose }: { feature: string | null;
       <div className="demo-prompt-card">
         <p className="demo-prompt-kicker">Sample data</p>
         <h2 id="demo-prompt-title">This is a demo</h2>
-        <p>This is a demo. Start your free pilot to do this with your team.</p>
+        <p>
+          {forAthlete
+            ? "Make a free account to do this with your own training."
+            : "This is a demo. Start your free pilot to do this with your team."}
+        </p>
         {feature && <p className="muted demo-prompt-feature">Not available in the demo: {feature}.</p>}
 
         <div className="demo-prompt-actions">
           <Link href="/login?mode=sign-up" className="demo-cta">
-            Start Free Team Pilot
+            {forAthlete ? "Start Free" : "Start Free Team Pilot"}
           </Link>
           <button type="button" className="ghost" onClick={onClose} data-autofocus>
             Keep exploring

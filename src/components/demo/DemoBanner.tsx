@@ -5,9 +5,10 @@ import { BrandMark } from "@/components/shared/Brand";
 
 /**
  * Persistent header for every demo screen: always says the data is sample
- * data, always offers the pilot CTA, and always offers a way back home.
+ * data, always offers sign-up (the team pilot in the coach view, a free
+ * account in the athlete views), and always offers a way back home.
  */
-export function DemoBanner({ onStartTour }: { onStartTour: () => void }) {
+export function DemoBanner({ onStartTour, forAthlete = false }: { onStartTour: () => void; forAthlete?: boolean }) {
   return (
     <header className="demo-banner">
       <div className="demo-banner-inner">
@@ -30,8 +31,8 @@ export function DemoBanner({ onStartTour }: { onStartTour: () => void }) {
 
           {/* Only one of the two spans is displayed (CSS), so the name always matches what is on screen. */}
           <Link href="/login?mode=sign-up" className="demo-cta">
-            <span className="demo-cta-long">Start Free Team Pilot</span>
-            <span className="demo-cta-short">Start Free Pilot</span>
+            <span className="demo-cta-long">{forAthlete ? "Start Free" : "Start Free Team Pilot"}</span>
+            <span className="demo-cta-short">{forAthlete ? "Start Free" : "Start Free Pilot"}</span>
           </Link>
         </div>
       </div>

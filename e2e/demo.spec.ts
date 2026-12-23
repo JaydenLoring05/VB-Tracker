@@ -22,3 +22,13 @@ test("the public demo renders the sample roster and the Attention Center", async
   // Nothing tried to send the visitor to the login page.
   await expect(page).toHaveURL(/\/demo$/);
 });
+
+// "See the app" on the athlete landing page (B-15): a player lands on the athlete side.
+test("the athlete landing page opens the demo in the athlete view", async ({ page }) => {
+  await page.goto("/join");
+  await page.getByRole("link", { name: "See the app" }).click();
+
+  await expect(page).toHaveURL(/\/demo\?view=athlete$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Athlete view" })).toBeVisible();
+  await expect(page.getByText("Start Free Team Pilot")).toHaveCount(0);
+});
