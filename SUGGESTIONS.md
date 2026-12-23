@@ -565,7 +565,7 @@ before this file became the backlog; `bug` rows are PRs titled `fix:`.
 
 | Item | Source | PR |
 | --- | --- | --- |
-| First-run fixes: one-tap start, first-day greeting, install banner off main buttons, sign-up email typos (B-15) | bug | #155 |
+| First-run fixes: one-tap start, first-day greeting, install banner off main buttons, sign-up email typos (B-16; the PR says B-15, which #156 also uses) | bug | #155 |
 | Landing page says parent and coach access is live, and lists what they see (B-14) | bug | #153 |
 | Patched Next.js, Sentry and other packages with known security holes (B-13) | bug | #152 |
 | A coach's own exercises in the Exercise Library (needs `schema_v59_team_exercises.sql`) (F-22) | me | #101 |
