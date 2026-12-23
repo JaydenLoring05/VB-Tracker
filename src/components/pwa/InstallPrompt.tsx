@@ -4,7 +4,7 @@ import { Share, X } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { hidesInstallPrompt } from "@/lib/installPrompt";
+import { hidesInstallPrompt, isIosSafari } from "@/lib/installPrompt";
 
 import "@/styles/pwa.css";
 
@@ -48,17 +48,6 @@ function isStandalone(): boolean {
   );
 }
 
-// iOS Safari has no beforeinstallprompt, so it needs written instructions. iPadOS 13+
-// reports itself as a Mac, hence the touch-points check. Other iOS browsers are skipped:
-// their Add to Home Screen steps differ and we would rather show nothing than wrong steps.
-function isIosSafari(): boolean {
-  const ua = navigator.userAgent;
-  const isIos =
-    /iPad|iPhone|iPod/.test(ua) || (ua.includes("Macintosh") && navigator.maxTouchPoints > 1);
-  const isOtherBrowser = /CriOS|FxiOS|EdgiOS|OPiOS|GSA\//.test(ua);
-  return isIos && !isOtherBrowser;
-}
-
 export function InstallPrompt() {
   const pathname = usePathname();
   const [mode, setMode] = useState<Mode>("hidden");
@@ -82,7 +71,7 @@ export function InstallPrompt() {
     window.addEventListener("beforeinstallprompt", onBeforeInstallPrompt);
     window.addEventListener("appinstalled", onInstalled);
 
-    if (isIosSafari()) {
+    if (isIosSafari(navigator.userAgent, navigator.maxTouchPoints)) {
       iosTimer = setTimeout(() => setMode("ios"), IOS_SHOW_DELAY_MS);
     }
 

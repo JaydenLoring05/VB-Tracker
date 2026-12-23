@@ -21,7 +21,7 @@ export default function PrivacyPage() {
 
       <main id="main-content" tabIndex={-1} className="legal-content">
         <h1>Privacy Policy</h1>
-        <p className="muted">Last updated November 3, 2026.</p>
+        <p className="muted">Last updated December 23, 2026.</p>
 
         <p>
           NextRep is a training and recovery tracker for volleyball teams. This page explains
@@ -113,8 +113,10 @@ export default function PrivacyPage() {
             order to run and support the service. We only do so for that purpose.
           </li>
           <li>
-            <strong>Service providers.</strong> NextRep runs on Supabase (database and sign-in) and
-            Vercel (hosting). They process data on our behalf to keep the service running. If we
+            <strong>Service providers.</strong> NextRep runs on Supabase (database and sign-in),
+            Vercel (hosting) and Resend (sends our account emails, like a password reset). If you pay
+            for a plan, Stripe handles the payment, and we never see or store your card number. They
+            process data on our behalf to keep the service running. If we
             turn them on, we also use Sentry to see app crashes and errors (error details only, with
             check-in and health values removed before they&apos;re sent) and Vercel Analytics to count
             page views (cookieless, without query strings, invite codes or record IDs).
