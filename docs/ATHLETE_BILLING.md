@@ -1,6 +1,6 @@
 # Athlete plan billing (Stripe)
 
-NextRep sells one athlete plan at **$14.99/month** with a 7-day free trial (card up front). The first workout is free with no card; once an athlete finishes it, the app is locked for athletes who aren't on a team until they start the trial at checkout (card at workout 2).
+NextRep sells one athlete plan at **$14.99/month** with a 7-day free trial (card up front). Without a plan, an athlete who isn't on a team gets **one workout a week free**, with no card (P-09). Once they finish it, the training pages show the plan picker until the next free workout opens; Today, Progress and check-ins stay open.
 
 An **annual plan is built but switched off** (`ANNUAL_PLAN_ON = false` in `src/lib/billing.ts`). Jayden is keeping $14.99/month for now and raising the price later. To change the price or turn annual on, see "Changing the price later" below.
 

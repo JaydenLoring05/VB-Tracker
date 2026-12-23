@@ -25,7 +25,7 @@ function wasDismissed(key: string) {
 /**
  * Coach-only pilot notices: from day 25 of the pilot, a dismissible banner
  * with the end date and (if NEXT_PUBLIC_PAYMENT_LINK is set) a "Continue for
- * $29/month" button; and a soft warning, never a block, once the roster passes
+ * $49/month" button; and a soft warning, never a block, once the roster passes
  * the pilot's 16 athletes. Paid teams and the demo (a paid team) see nothing.
  */
 export function PilotNotices({ team, athleteCount }: { team: Team; athleteCount: number }) {

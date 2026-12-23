@@ -12,7 +12,7 @@ import "@/styles/join.css";
 export const metadata: Metadata = {
   ...pageMetadata({
     title: "Your personal volleyball strength coach",
-    description: `Every volleyball player deserves a strength coach. A plan for your position, level and age that adjusts to practice, games and sore spots. ${ATHLETE_PLAN.priceLabel} with a ${ATHLETE_PLAN.trialDays}-day free trial.`,
+    description: `Every volleyball player deserves a strength coach. A plan for your position, level and age that adjusts to practice, games and sore spots. One free workout a week, or the full plan for ${ATHLETE_PLAN.priceLabel} with a ${ATHLETE_PLAN.trialDays}-day free trial.`,
     path: "/",
     shareTitle: "NextRep: every volleyball player deserves a strength coach",
     shareDescription: "Jump higher. Move faster. Get stronger. Your personal volleyball performance coach, in your pocket."

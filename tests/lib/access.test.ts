@@ -1,62 +1,63 @@
 import { describe, expect, it } from "vitest";
 
-import { isOpenWithoutPlan, needsPlan, paywallMessage } from "@/lib/access";
+import { isTrainingPage, nextFreeWorkoutAt, paywallMessage } from "@/lib/access";
 
-// Past the free first workout unless a test says otherwise.
-const solo = { billingEnabled: true, onTeam: false, billingLoadFailed: false, finishedWorkouts: 1 };
+const now = new Date("2027-01-13T18:00:00Z");
+const monday = "2027-01-11T18:00:00.000Z";
+// A free athlete who finished a workout two days ago, unless a test says otherwise.
+const free = { billingEnabled: true, onTeam: false, loadFailed: false, status: null, lastFinishedAt: monday, now };
 
-describe("first workout free (Phase 1 #2)", () => {
-  it("stays open until the first workout is finished, then asks for the trial", () => {
-    expect(needsPlan({ ...solo, status: null, finishedWorkouts: 0 })).toBe(false);
-    expect(needsPlan({ ...solo, status: "none", finishedWorkouts: 0 })).toBe(false);
-    expect(needsPlan({ ...solo, status: null, finishedWorkouts: 1 })).toBe(true);
-    expect(needsPlan({ ...solo, status: "none", finishedWorkouts: 3 })).toBe(true);
-  });
-  it("never opens the door for canceled or past-due athletes", () => {
-    expect(needsPlan({ ...solo, status: "canceled", finishedWorkouts: 0 })).toBe(true);
-    expect(needsPlan({ ...solo, status: "past_due", finishedWorkouts: 0 })).toBe(true);
-  });
-});
-
-describe("needsPlan (P-02)", () => {
-  it("locks a solo athlete with no plan, a canceled plan or a failed payment", () => {
-    expect(needsPlan({ ...solo, status: null })).toBe(true);
-    expect(needsPlan({ ...solo, status: "none" })).toBe(true);
-    expect(needsPlan({ ...solo, status: "canceled" })).toBe(true);
-    expect(needsPlan({ ...solo, status: "past_due" })).toBe(true);
-    expect(needsPlan({ ...solo, status: "incomplete" })).toBe(true);
+describe("nextFreeWorkoutAt (P-09: one free workout a week)", () => {
+  it("leaves the week's first workout open, with no card", () => {
+    expect(nextFreeWorkoutAt({ ...free, lastFinishedAt: null })).toBeNull();
+    expect(nextFreeWorkoutAt({ ...free, lastFinishedAt: "2027-01-04T18:00:00Z" })).toBeNull();
   });
 
-  it("lets trialing and paying athletes in", () => {
-    expect(needsPlan({ ...solo, status: "trialing" })).toBe(false);
-    expect(needsPlan({ ...solo, status: "active" })).toBe(false);
+  it("locks the rest of the week once it is finished", () => {
+    expect(nextFreeWorkoutAt(free)).toBe("2027-01-18T06:00:00.000Z");
+    expect(nextFreeWorkoutAt({ ...free, status: "none" })).not.toBeNull();
   });
 
-  it("never locks anyone on a team, while payments are off, or when billing can't be read", () => {
-    expect(needsPlan({ ...solo, onTeam: true, status: null })).toBe(false);
-    expect(needsPlan({ ...solo, billingEnabled: false, status: null })).toBe(false);
-    expect(needsPlan({ ...solo, billingLoadFailed: true, status: null })).toBe(false);
+  it("opens the same weekday next week, even a few hours earlier", () => {
+    expect(nextFreeWorkoutAt({ ...free, now: new Date("2027-01-18T14:00:00Z") })).toBeNull();
+    expect(nextFreeWorkoutAt({ ...free, now: new Date("2027-01-17T18:00:00Z") })).not.toBeNull();
   });
-});
 
-describe("isOpenWithoutPlan", () => {
-  it("keeps settings, onboarding, team setup and feedback open", () => {
-    for (const path of ["/settings", "/onboarding", "/coach", "/feedback", "/settings/anything"]) {
-      expect(isOpenWithoutPlan(path), path).toBe(true);
+  it("puts canceled, past-due and incomplete plans on the free tier", () => {
+    for (const status of ["canceled", "past_due", "incomplete"] as const) {
+      expect(nextFreeWorkoutAt({ ...free, status }), status).not.toBeNull();
+      expect(nextFreeWorkoutAt({ ...free, status, lastFinishedAt: null }), status).toBeNull();
     }
   });
 
-  it("locks the training pages", () => {
-    for (const path of ["/dashboard", "/workout", "/workouts", "/stats", "/plan", "/calendar", "/library", "/coaching"]) {
-      expect(isOpenWithoutPlan(path), path).toBe(false);
+  it("never limits trialing or paying athletes", () => {
+    expect(nextFreeWorkoutAt({ ...free, status: "trialing" })).toBeNull();
+    expect(nextFreeWorkoutAt({ ...free, status: "active" })).toBeNull();
+  });
+
+  it("never limits a team, anyone while payments are off, or anyone we couldn't look up", () => {
+    expect(nextFreeWorkoutAt({ ...free, onTeam: true })).toBeNull();
+    expect(nextFreeWorkoutAt({ ...free, billingEnabled: false })).toBeNull();
+    expect(nextFreeWorkoutAt({ ...free, loadFailed: true })).toBeNull();
+  });
+});
+
+describe("isTrainingPage", () => {
+  it("covers starting a workout and the weekly plan", () => {
+    for (const path of ["/workout", "/workouts", "/plan"]) expect(isTrainingPage(path), path).toBe(true);
+  });
+
+  it("leaves a workout in progress and everything else open", () => {
+    for (const path of ["/workout/abc-123", "/dashboard", "/stats", "/check-in", "/library", "/calendar", "/settings", "/onboarding", "/coach", "/feedback"]) {
+      expect(isTrainingPage(path), path).toBe(false);
     }
   });
 });
 
 describe("paywallMessage", () => {
-  it("says why the athlete is seeing the paywall", () => {
+  it("says why the athlete is seeing the plan picker", () => {
     expect(paywallMessage("past_due")).toMatch(/card/);
     expect(paywallMessage("canceled")).toMatch(/ended/);
-    expect(paywallMessage(null)).toMatch(/free trial/);
+    expect(paywallMessage(null)).toMatch(/one workout a week/);
   });
 });

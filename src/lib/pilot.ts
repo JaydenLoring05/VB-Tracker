@@ -1,12 +1,14 @@
 // Pilot end and payment. No in-app billing: from day 25 of a team on the
 // pilot tier the coach sees a dismissible banner with the end date and, if
-// NEXT_PUBLIC_PAYMENT_LINK is set, a "Continue for $29/month" button. You
+// NEXT_PUBLIC_PAYMENT_LINK is set, a "Continue for $49/month" button. You
 // move a team to plan_tier 'paid' by hand (see docs/BILLING.md).
 
 export const PILOT_DAYS = 30;
 export const PILOT_BANNER_FROM_DAY = 25;
 export const PILOT_ROSTER_LIMIT = 16;
-export const PAID_PRICE_LABEL = "$29/month";
+/** Must match what the payment link charges (docs/BILLING.md). */
+export const PAID_PRICE = "$49";
+export const PAID_PRICE_LABEL = `${PAID_PRICE}/month`;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 

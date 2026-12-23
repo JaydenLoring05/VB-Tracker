@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { LandingHeader } from "@/components/landing/LandingHeader";
+import { ATHLETE_PLAN } from "@/lib/billing";
 import { CONTACT_EMAIL } from "@/lib/contact";
+import { PAID_PRICE_LABEL, PILOT_ROSTER_LIMIT } from "@/lib/pilot";
 import { pageMetadata } from "@/lib/site";
 
 import "@/styles/landing.css";
@@ -47,10 +49,15 @@ export default function TermsPage() {
 
         <h2>Pricing</h2>
         <p>
-          The pilot is free and no payment details are collected for it. After the pilot, plans
-          start at $29/month for teams up to 16 athletes and $49/month for larger programs, as
-          shown on our pricing section. Athletes never pay: they join through their coach&apos;s
-          team code. We&apos;ll agree the next step with you before anything is charged.
+          Athletes training on their own can use one workout a week for free, with no payment
+          details. The full plan is {ATHLETE_PLAN.priceLabel} after a {ATHLETE_PLAN.trialDays}-day
+          free trial, and renews each month until it is canceled.
+        </p>
+        <p>
+          The team pilot is free and no payment details are collected for it. After the pilot, a
+          team of up to {PILOT_ROSTER_LIMIT} athletes is {PAID_PRICE_LABEL}. For a larger program,
+          contact us for a price. Athletes on a team never pay: they join through their
+          coach&apos;s team code. We&apos;ll agree the next step with you before a team is charged.
         </p>
 
         <h2>Not medical advice</h2>
