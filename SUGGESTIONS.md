@@ -45,6 +45,7 @@ Rules for automated runs:
 | F-43 | Plan days that fit 20-40 minutes, or keep the "20-60 minutes" copy on /join | new | your idea | M |
 | F-04 | Per-athlete overview page for coaches | new | me | M |
 | B-11 | Phone push reminders fail: `push_reminder_recipients` is missing from the production database; run v55 then v68 (needs SQL, no code change) | building | bug | S |
+| B-12 | New athletes who confirm by email skip onboarding: no position plan, no name, and an invite link never joins the team | building | bug | S |
 | F-26 | "Pick one" groups: the coach lists options and the athlete does one | new | your idea | S |
 | F-27 | Programs that change by week (a max-test week, a rest week) and weight targets | new | your idea | L |
 | F-05 | Jump tracking over time (spike touch, set peak height); vertical and approach touch are covered by G-04 | new | me | M |
