@@ -115,6 +115,8 @@ Vercel variables are under the project → Settings → Environment Variables
       button. Moving a team to paid is manual: see
       [BILLING.md](BILLING.md). *Confirm:* on day 25 of the team's pilot the
       coach sees "Continue for $49/month" and it opens the link.
+- [ ] `NEXT_PUBLIC_LARGE_TEAM_PAYMENT_LINK`: the same for teams over 16
+      athletes, at $79/month.
 
 ### Optional
 

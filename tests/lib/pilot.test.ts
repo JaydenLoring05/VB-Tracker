@@ -6,7 +6,8 @@ import {
   paymentLink,
   pilotBanner,
   pilotDismissKey,
-  rosterOverPilotLimit
+  rosterOverPilotLimit,
+  teamOffer
 } from "@/lib/pilot";
 
 const created = "2026-09-01T18:00:00Z";
@@ -65,5 +66,18 @@ describe("rosterOverPilotLimit", () => {
     expect(rosterOverPilotLimit(16, "pilot")).toBe(false);
     expect(rosterOverPilotLimit(17, "pilot")).toBe(true);
     expect(rosterOverPilotLimit(40, "paid")).toBe(false);
+  });
+});
+
+describe("teamOffer", () => {
+  const links = { standard: "https://buy.stripe.com/std", large: "https://buy.stripe.com/large" };
+
+  it("offers $49 up to 16 athletes and $79 past that, each with its own link", () => {
+    expect(teamOffer(16, links)).toEqual({ priceLabel: "$49/month", link: links.standard });
+    expect(teamOffer(17, links)).toEqual({ priceLabel: "$79/month", link: links.large });
+  });
+
+  it("never sends a large team to the smaller team's link", () => {
+    expect(teamOffer(17, { ...links, large: undefined })).toEqual({ priceLabel: "$79/month", link: null });
   });
 });

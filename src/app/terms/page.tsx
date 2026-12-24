@@ -4,7 +4,7 @@ import Link from "next/link";
 import { LandingHeader } from "@/components/landing/LandingHeader";
 import { ATHLETE_PLAN } from "@/lib/billing";
 import { CONTACT_EMAIL } from "@/lib/contact";
-import { PAID_PRICE_LABEL, PILOT_ROSTER_LIMIT } from "@/lib/pilot";
+import { LARGE_TEAM_PRICE_LABEL, PAID_PRICE_LABEL, PILOT_ROSTER_LIMIT } from "@/lib/pilot";
 import { pageMetadata } from "@/lib/site";
 
 import "@/styles/landing.css";
@@ -55,8 +55,8 @@ export default function TermsPage() {
         </p>
         <p>
           The team pilot is free and no payment details are collected for it. After the pilot, a
-          team of up to {PILOT_ROSTER_LIMIT} athletes is {PAID_PRICE_LABEL}. For a larger program,
-          contact us for a price. Athletes on a team never pay: they join through their
+          team of up to {PILOT_ROSTER_LIMIT} athletes is {PAID_PRICE_LABEL}, and a larger team is{" "}
+          {LARGE_TEAM_PRICE_LABEL}. Athletes on a team never pay: they join through their
           coach&apos;s team code. We&apos;ll agree the next step with you before a team is charged.
         </p>
 
