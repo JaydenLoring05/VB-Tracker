@@ -37,7 +37,10 @@ export default function PrivacyPage() {
               Your coach can see your check-ins, stats, and training progress, but only if you
               joined their team, and only in read-only form.
             </li>
-            <li>Teammates and other teams cannot see your data.</li>
+            <li>
+              Teammates and other teams cannot see your data. The one exception is a recruiting
+              resume, if you choose to publish one.
+            </li>
             <li>We don&apos;t sell your data or use it for advertising.</li>
             <li>
               You can download all of your data, or delete your account and your data, yourself from{" "}
@@ -71,6 +74,10 @@ export default function PrivacyPage() {
             <strong>Daily check-ins (health-related):</strong> sleep, energy, soreness, stress, and
             motivation ratings, plus pain ratings for the knee, shoulder, lower back, and ankle.
             This is wellness information about you, so we treat it as sensitive.
+          </li>
+          <li>
+            <strong>Recruiting resume (optional):</strong> the name, grad year, position, club,
+            school, highlight video link, contact email and short note you type into it.
           </li>
           <li>
             <strong>Activity:</strong> when you were last active in the app.
@@ -109,6 +116,13 @@ export default function PrivacyPage() {
             <strong>Teammates and other teams</strong> cannot see your check-ins, stats, or logs.
           </li>
           <li>
+            <strong>Anyone with your resume link</strong>, if you publish a recruiting resume, can
+            see what you typed into it plus your height, standing reach, block touch and best jumps.
+            It never shows pain, sleep, soreness, body weight or your workout notes. We ask search
+            engines not to list it, athletes under 13 can&apos;t publish one, and you can unpublish it
+            in <strong>Settings</strong> at any time, which stops the link working.
+          </li>
+          <li>
             <strong>The people who run NextRep</strong> can technically access the database in
             order to run and support the service. We only do so for that purpose.
           </li>
@@ -121,7 +135,7 @@ export default function PrivacyPage() {
             check-in and health values removed before they&apos;re sent) and Vercel Analytics to count
             page views (cookieless, without query strings, invite codes or record IDs).
           </li>
-          <li>We don&apos;t sell your data or share it with anyone else.</li>
+          <li>We don&apos;t sell your data, and apart from the cases above we don&apos;t share it with anyone else.</li>
         </ul>
 
         <h2>Leaving a team, and deleting your data</h2>
@@ -134,8 +148,8 @@ export default function PrivacyPage() {
           <li>
             <strong>Download your data:</strong> in the app, open <strong>Settings</strong> and
             choose <strong>Download my data</strong>. You get one JSON file with your profile,
-            check-ins, workouts and sets, PRs, calendar, exercise swaps, team memberships, and film
-            tags about your plays.
+            check-ins, workouts and sets, PRs, calendar, exercise swaps, team memberships, your
+            recruiting resume, and film tags about your plays.
           </li>
           <li>
             <strong>Delete your account:</strong> in the app, open <strong>Settings</strong>, type
