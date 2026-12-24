@@ -129,6 +129,13 @@ export function WorkoutModeView({
 
   const showSummary = finished || session?.ended_at != null;
 
+  // The summary replaces the workout on the same page, so the browser keeps the scroll
+  // position of the Finish button and "Workout Complete" ends up above the screen.
+  // "instant" because the site scrolls smoothly by default.
+  useEffect(() => {
+    if (finished) window.scrollTo({ top: 0, behavior: "instant" });
+  }, [finished]);
+
   // Coming back to a workout: open on the exercise the athlete had reached, not on the
   // first one with an empty form, which looked like nothing had saved. Runs when the
   // session and its saved sets arrive, and again if the program resolves a moment later

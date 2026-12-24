@@ -64,3 +64,22 @@ test("Workout controls fit narrow phones without horizontal scrolling", async ({
   await expect(page.getByText("NEW PR")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
+
+test("the summary opens at the top on a phone, not where Finish Workout was", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/demo");
+  await page.getByRole("button", { name: "Workout Mode", exact: true }).click();
+  await page.getByPlaceholder("Weight").fill("155");
+  await page.getByPlaceholder("Reps").fill("5");
+  await page.getByRole("button", { name: /Log Set/ }).click();
+  await expect(page.getByRole("button", { name: "Remove set 1" })).toBeVisible();
+
+  const finish = page.getByRole("button", { name: "Finish Workout" });
+  await finish.scrollIntoViewIfNeeded();
+  // Without a scrolled page this test would pass for the wrong reason.
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(200);
+  await finish.click();
+
+  await expect(page.getByRole("heading", { name: "Workout Complete" })).toBeInViewport({ ratio: 1 });
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});
