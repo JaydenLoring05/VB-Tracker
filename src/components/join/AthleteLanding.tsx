@@ -138,13 +138,16 @@ export function AthleteLanding() {
             </h1>
             <p className="landing-hero-sub">Your personal volleyball performance coach. Right in your pocket.</p>
             <div className="landing-hero-actions">
-              <Link href={SIGN_UP} className="btn btn-lg">
-                {TRIAL_CTA} <ArrowRight size={18} aria-hidden="true" />
+              <Link href="/try" className="btn btn-lg">
+                Start workout 1 now <ArrowRight size={18} aria-hidden="true" />
               </Link>
-              <Link href="/demo?view=athlete" className="btn ghost btn-lg">
-                See the app
+              <Link href={SIGN_UP} className="btn ghost btn-lg">
+                {TRIAL_CTA}
               </Link>
             </div>
+            <p className="muted join-hero-note">
+              No account needed for workout 1. Or <Link href="/demo?view=athlete">see the app</Link> first.
+            </p>
             <p className="muted join-hero-note">
               One workout a week is free, no card. Your full week is {PLAN_OPTIONS.monthly.priceLabel} after the trial
               {ANNUAL_PLAN_ON && `, or save ${ANNUAL_SAVE_PERCENT}% yearly`}. Cancel anytime.

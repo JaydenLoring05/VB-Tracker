@@ -97,7 +97,9 @@ export default function PrivacyPage() {
         <h2>Cookies and tracking</h2>
         <p>
           We use cookies only to keep you signed in, and your browser stores which of your teams
-          you last had open and which of our ads or posts brought you here. We do not run advertising trackers or third-party analytics.
+          you last had open and which of our ads or posts brought you here. If you
+          try a workout before signing up, it stays in your browser too: we only get it if you make an
+          account or log in to save it. We do not run advertising trackers or third-party analytics.
         </p>
 
         <h2>Who can see your data</h2>

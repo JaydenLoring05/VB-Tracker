@@ -7,6 +7,7 @@ import { ReferralRedeemer } from "@/components/layout/ReferralRedeemer";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { SyncErrorToast } from "@/components/layout/SyncErrorToast";
 import { Topbar } from "@/components/layout/Topbar";
+import { TryWorkoutSaver } from "@/components/layout/TryWorkoutSaver";
 import { InstallPrompt } from "@/components/pwa/InstallPrompt";
 import { TrackerProvider } from "@/context/TrackerContext";
 import { nextFreeWorkoutAt } from "@/lib/access";
@@ -69,6 +70,7 @@ export default async function AppLayout({
           <Topbar userEmail={user.email ?? "Athlete"} displayName={profile?.display_name} greeting={greetingFor(user.created_at)} />
           <LoadErrorBanner />
           <ReferralRedeemer />
+          <TryWorkoutSaver />
           {hasPaidAccess(status) && <InviteWeekClaimer userId={user.id} />}
           <AccessGate nextFreeAt={nextFreeAt} status={status}>
             {children}

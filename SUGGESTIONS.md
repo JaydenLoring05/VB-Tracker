@@ -31,7 +31,7 @@ Rules for automated runs:
 
 | ID | Item | Status | Source | Size |
 | --- | --- | --- | --- | --- |
-| B-19 | New athletes get a workout on day one: workout 1 on a rest day, and "Start workout 1" at the end of setup | building | me | S |
+| B-20 | Visitors can do workout 1 before signing up, then make a free account to save it | building | me | M |
 | P-04 | Season- and practice-adaptive plan: season phases, practice intensity, match-day rules, double progression with "last time → today's target", weekly coach note | planned | me | L |
 | P-05 | Test days: jump, broad jump, sprint, pro-agility and Max Day, retest prompts, self-reported vs coach-verified | planned | me | L |
 | P-04a | Season phase changes the plan: off-season, preseason and in-season volume and intensity (uses P-03's saved phase) | new | me | M |
@@ -120,6 +120,16 @@ Rules for automated runs:
   but the youth and beginner swaps use goblet squats, kettlebell deadlifts
   and lat pulldowns, and 7 of 20 plan days are 45-60 minutes. The page says
   what's true today.
+
+- **B-20. Workout 1 before sign-up.** Jayden said yes on 2026-12-25. People
+  from the Reel had to make an account and answer five setup screens before
+  they could train. /try asks position, age and lifting experience, then
+  runs the real week 1 workout in Workout Mode. It stays in the browser
+  until they make an account or log in, then `TryWorkoutSaver` writes it
+  there, and setup starts from the same answers. It counts as that week's
+  free workout. A workout nobody saves is forgotten after 7 days. To count
+  people who trained first: `workout_sessions.started_at` earlier than the
+  account's `created_at`.
 
 ### Bugs
 
@@ -570,6 +580,7 @@ before this file became the backlog; `bug` rows are PRs titled `fix:`.
 
 | Item | Source | PR |
 | --- | --- | --- |
+| New athletes get a workout on day one: workout 1 on a rest day, and "Start workout 1" at the end of setup (B-19) | me | #166 |
 | The sign-up form says starting is free with no card (B-18) | bug | #164 |
 | The workout summary opens at the top of the page on phones (B-17) | bug | #162 |
 | Public athletic resume with a highlight video link and Save as PDF; covered in the privacy policy and the data download (schema v69) (P-07) | me | #146 |

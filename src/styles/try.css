@@ -1,0 +1,38 @@
+/* Workout 1 before sign-up (/try, B-20). The workout itself uses workout-mode.css. */
+.try-page { min-height: 100vh; }
+
+.try-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: var(--sp-3) var(--sp-4);
+}
+
+.try-header a { display: inline-flex; align-items: center; min-height: 44px; }
+
+.try-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-4);
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 0 var(--sp-4) var(--sp-12, 48px);
+}
+
+.try-questions { gap: var(--sp-5); }
+.try-questions h1 { margin: 0 0 var(--sp-1); }
+.try-questions p { margin: 0; }
+.try-safety { font-size: var(--fs-sm); }
+
+.try-save-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  min-height: 44px;
+}
+
+.try-save-line p { margin: 0; }
+.try-start-over { justify-self: center; }
