@@ -26,7 +26,7 @@ npm run build      # needs NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_ANON_
 
 `e2e/demo.spec.ts` opens the public `/demo` page in Chromium against a production build and checks that the sample
 roster and the Attention Center render. `e2e/demo-workout.spec.ts` logs a set in the demo's
-Workout Mode. They need no account or secrets. CI runs them as a separate `e2e` job.
+Workout Mode and checks that the summary opens at the top on a phone. They need no account or secrets. CI runs them as a separate `e2e` job.
 
 ```
 npx playwright install chromium   # once
