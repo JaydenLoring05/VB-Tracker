@@ -53,6 +53,7 @@ Rules for automated runs:
 | F-11 | Beach-specific starting program | new | your idea | M |
 | F-12 | Pilot clock starts at the first athlete workout, not team creation | new | your idea | S |
 | F-13 | Weekly "you haven't trained yet" email to athletes | new | your idea | M |
+| B-18 | The sign-up form never says starting is free with no card, though the landing page does | building | bug | S |
 | R-01 | Database sets `latest_stats.updated_at` itself (needs SQL) | new | your idea | S |
 | R-02 | Coaches can read a guardian's email, not just the flag (needs SQL) | new | your idea | S |
 | R-03 | Automated tests for row-level security | new | your idea | M |

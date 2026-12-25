@@ -301,7 +301,9 @@ export default function LoginPage() {
           <Brand />
         </div>
         <h1>{mode === "sign-in" ? "Welcome back" : "Create your account"}</h1>
-        <p className="muted">NextRep: Athlete Operating System</p>
+        <p className="muted">
+          {mode === "sign-up" ? "Your first workout is free. No card needed." : "NextRep: Athlete Operating System"}
+        </p>
 
         <form className="auth-form" onSubmit={handleSubmit} aria-busy={loading}>
           {mode === "sign-up" && (
