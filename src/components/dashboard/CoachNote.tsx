@@ -1,6 +1,8 @@
 "use client";
 
 import { useTrackerContext } from "@/context/TrackerContext";
+import { planIsFinished } from "@/lib/programSchedule";
+import { todayISO } from "@/lib/storage";
 import { getWorkoutDays } from "@/data/workoutPlan";
 import { useTodayISO, useTodayName } from "@/hooks/useToday";
 import { useTrainingProfile } from "@/hooks/useTrainingProfile";
@@ -11,7 +13,7 @@ import { REPEAT_BELOW, weekCompletion } from "@/lib/weeklyAdjust";
 
 /** This week's coach note on Today (P-04d). */
 export function CoachNote() {
-  const { week, checked, prs, workoutDates, dataLoaded, loadError, teamOverride } = useTrackerContext();
+  const { week, checked, prs, workoutDates, dataLoaded, loadError, teamOverride, programStartDate } = useTrackerContext();
   const { weekAdjust } = useTrainingProfile();
   const today = useTodayISO();
   const todayName = useTodayName();
@@ -37,6 +39,7 @@ export function CoachNote() {
   const note = weeklyCoachNote({
     week,
     deload: weekAdjust.deload,
+    planFinished: planIsFinished(programStartDate, todayISO()),
     repeatWeek: completionLastWeek !== null && completionLastWeek < REPEAT_BELOW,
     completionLastWeek,
     // A game that has been played is no longer something to plan around.

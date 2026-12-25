@@ -23,6 +23,8 @@ export type CoachNoteInput = {
   week: number;
   /** A lighter week after poor recovery (F-38). */
   deload: boolean;
+  /** The 20 weeks are over and the app is showing week 20 again. */
+  planFinished?: boolean;
   /** Last week was mostly missed, so the plan suggests repeating it (F-38). */
   repeatWeek: boolean;
   /** Share of last week's exercises checked off, or null in week 1 or when unknown. */
@@ -112,6 +114,11 @@ export function weeklyCoachNote(input: CoachNoteInput): CoachNote {
   const week = Math.max(1, Math.floor(input.week));
   const personal = personalLine(input);
   const ownProgram = Boolean(input.ownProgram);
+  if (input.planFinished && !ownProgram && !input.isNew) {
+    const done =
+      "You've finished the 20-week plan. Open Plan and pick a week to restart from. Until then, your targets keep building on last time.";
+    return { title: "20-week plan finished", lines: personal ? [done, personal] : [done] };
+  }
   const focus = focusLine(week, input.isNew, ownProgram);
   return {
     title: ownProgram ? `Week ${week}` : `Week ${week} · ${getPhase(week).name}`,

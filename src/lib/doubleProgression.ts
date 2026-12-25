@@ -356,6 +356,28 @@ type SessionSet = LoggedSet & { exercise: string; session_id: string; set_number
  * Each exercise's sets from the most recent workout it appeared in. `rows`
  * must be newest first (the order Workout Mode already loads them in).
  */
+export const MAX_SET_WEIGHT = 1500;
+export const MAX_SET_REPS = 100;
+export const MAX_SET_SECONDS = 3600;
+
+/**
+ * Why a set's numbers can't be saved, or null when they are fine. A typo
+ * (10000 lb) or a negative would otherwise become a PR and next time's target.
+ */
+export function setNumbersProblem(set: { weight: number | null; reps: number | null; seconds: number | null }): string | null {
+  const { weight, reps, seconds } = set;
+  if (weight != null && !(Number.isFinite(weight) && weight > 0 && weight <= MAX_SET_WEIGHT)) {
+    return `Weight must be more than 0 and no more than ${MAX_SET_WEIGHT}. Leave it empty for bodyweight.`;
+  }
+  if (reps != null && !(Number.isInteger(reps) && reps >= 1 && reps <= MAX_SET_REPS)) {
+    return `Reps must be a whole number from 1 to ${MAX_SET_REPS}.`;
+  }
+  if (seconds != null && !(Number.isFinite(seconds) && seconds >= 1 && seconds <= MAX_SET_SECONDS)) {
+    return `Seconds must be from 1 to ${MAX_SET_SECONDS}.`;
+  }
+  return null;
+}
+
 export function lastSessionSetsByExercise<T extends SessionSet>(rows: T[]): Record<string, T[]> {
   const sessionFor: Record<string, string> = {};
   const byExercise: Record<string, T[]> = {};
@@ -364,7 +386,11 @@ export function lastSessionSetsByExercise<T extends SessionSet>(rows: T[]): Reco
       sessionFor[row.exercise] = row.session_id;
       byExercise[row.exercise] = [];
     }
-    if (sessionFor[row.exercise] === row.session_id) byExercise[row.exercise].push(row);
+    if (sessionFor[row.exercise] !== row.session_id) continue;
+    // One set per set number: a set saved twice (a retry on a bad connection,
+    // or two phones) must not look like an extra set and earn more weight.
+    if (byExercise[row.exercise].some((set) => set.set_number === row.set_number)) continue;
+    byExercise[row.exercise].push(row);
   }
   Object.values(byExercise).forEach((sets) => sets.sort((a, b) => a.set_number - b.set_number));
   return byExercise;

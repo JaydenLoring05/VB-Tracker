@@ -9,11 +9,15 @@ import { useExerciseSubstitutions } from "@/hooks/useExerciseSubstitutions";
 import { activeSecondsAfterWindow, buildActiveTimeFlushRequest } from "@/lib/activeTimeFlush";
 import { requestNotionSync } from "@/lib/notionSyncTrigger";
 import { lastSessionSetsByExercise } from "@/lib/doubleProgression";
+import { newId } from "@/lib/tryWorkoutStorage";
 import { estimatedMaxByExercise } from "@/lib/percentOfMax";
 import { bestMarksByExercise, detectPersonalRecord, personalRecordEntry } from "@/lib/personalRecord";
 import { resolveWorkoutDays } from "@/lib/programResolution";
 import { createClient } from "@/lib/supabase/client";
 import { WorkoutSession, WorkoutSet } from "@/types";
+
+/** Postgres unique violation: the row with this id is already there. */
+const DUPLICATE_KEY = "23505";
 
 export type PreviousSet = { weight: number | null; reps: number | null; seconds: number | null; created_at?: string | null };
 
@@ -260,7 +264,15 @@ export function useActiveWorkoutSession(sessionId: string) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session?.id, session?.ended_at]);
 
-  async function logSet(exercise: string, weight: number | null, reps: number | null, seconds: number | null = null) {
+  // The id is made here and reused by Retry, so a set that reached the
+  // server while its answer was lost is not saved a second time.
+  async function logSet(
+    exercise: string,
+    weight: number | null,
+    reps: number | null,
+    seconds: number | null = null,
+    id: string = newId()
+  ) {
     const setNumber = sets.filter((s) => s.exercise === exercise).length + 1;
     const prKind = detectPersonalRecord({
       weight,
@@ -273,6 +285,7 @@ export function useActiveWorkoutSession(sessionId: string) {
     const { data, error } = await supabase
       .from("workout_sets")
       .insert({
+        id,
         session_id: sessionId,
         user_id: userId,
         exercise,
@@ -286,16 +299,23 @@ export function useActiveWorkoutSession(sessionId: string) {
       .select()
       .single();
 
-    if (error) {
+    let saved = data as WorkoutSet | null;
+    if (error && error.code === DUPLICATE_KEY) {
+      // The first try did save. Read it back instead of saving it again.
+      const existing = await supabase.from("workout_sets").select("*").eq("id", id).maybeSingle();
+      saved = (existing.data as WorkoutSet | null) ?? null;
+    }
+    if (!saved) {
       console.error("Failed to log set", error);
       reportSyncError("That set didn't save. Check your connection and log it again.", () =>
-        logSet(exercise, weight, reps, seconds)
+        logSet(exercise, weight, reps, seconds, id)
       );
       return null;
     }
 
-    const newSet = data as WorkoutSet;
-    setSets((current) => [...current, newSet]);
+    const newSet = saved;
+    if (sets.some((s) => s.id === newSet.id)) return { set: newSet, isNewPR };
+    setSets((current) => (current.some((s) => s.id === newSet.id) ? current : [...current, newSet]));
 
     if (prKind === "weight" && weight != null) {
       setMaxWeightByExercise((current) => ({ ...current, [exercise]: weight }));
