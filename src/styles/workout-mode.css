@@ -121,6 +121,12 @@
   background: color-mix(in oklch, var(--gold) 6%, var(--surface-2));
 }
 
+.today-target-loading {
+  min-height: 150px;
+  border-color: var(--border);
+  background: var(--surface-2);
+}
+
 .today-target-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);

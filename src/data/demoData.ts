@@ -129,6 +129,7 @@ const BLUEPRINTS: Blueprint[] = [
     prs: [
       { exercise: "Vertical Jump", value: "25.5", unit: "in", daysAgo: 2, note: "Testing day PR, up 2.5 in since preseason" },
       { exercise: "Approach Jump", value: "31", unit: "in", daysAgo: 2 },
+      { exercise: "Vertical Jump", value: "24.5", unit: "in", daysAgo: 30 },
       { exercise: "Back Squat", value: "135", unit: "lb", daysAgo: 24 },
       { exercise: "Trap Bar Deadlift", value: "185", unit: "lb", daysAgo: 38 }
     ]

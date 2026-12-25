@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  daysSinceSets,
   formatLastTime,
+  hasNumbers,
   lastSessionSetsByExercise,
   meetsTarget,
   parseTargetRange,
-  todaysTarget
+  todaysTarget,
+  workingWeight
 } from "@/lib/doubleProgression";
 import { formatSetValue } from "@/lib/exerciseMeasure";
 
@@ -58,13 +61,6 @@ describe("todaysTarget, weighted lifts", () => {
     expect(todaysTarget({ lastSets, prescription: "4x5", ...lift })).toMatchObject({ kind: "add-weight", weight: 140, reps: 5 });
   });
 
-  it("never asks for fewer reps than the range, after a week of far fewer", () => {
-    expect(todaysTarget({ lastSets: reps(100, [3, 3, 2]), prescription: "3x8-10", ...lift })).toMatchObject({
-      weight: 100,
-      reps: 8
-    });
-  });
-
   it("works across a phase change: last phase's 6s earn more weight on this phase's 5s", () => {
     expect(todaysTarget({ lastSets: reps(155, [6, 6, 6, 6]), prescription: "4-5x5", ...lift })).toMatchObject({
       kind: "add-weight",
@@ -76,6 +72,110 @@ describe("todaysTarget, weighted lifts", () => {
   it("matches last time on a lighter week instead of pushing", () => {
     const target = todaysTarget({ lastSets: reps(155, [5, 5, 5, 5]), prescription: "3x5", deload: true, ...lift });
     expect(target).toMatchObject({ kind: "match", weight: 155, reps: 5 });
+  });
+});
+
+describe("todaysTarget holds or goes down when unsure", () => {
+  const NOW = new Date("2026-12-25T18:00:00Z");
+  const on = (date: string, sets: ReturnType<typeof reps>) => sets.map((set) => ({ ...set, created_at: `${date}T18:00:00Z` }));
+
+  it("ignores one heavy single: the working weight is the one with the sets", () => {
+    const lastSets = [...reps(135, [5, 5, 5]), ...reps(185, [1])];
+    const target = todaysTarget({ lastSets, prescription: "3x5", ...lift });
+    expect(target).toMatchObject({ kind: "add-weight", weight: 140, reps: 5 });
+    expect(todaysTarget({ lastSets, prescription: "4-5x5", ...lift })).toMatchObject({ weight: 135, reps: 5 });
+    expect(todaysTarget({ lastSets, prescription: "3x5", deload: true, ...lift })).toMatchObject({ kind: "match", weight: 135, reps: 5 });
+  });
+
+  it("ignores a typo ten times the weight", () => {
+    const lastSets = [...reps(135, [5, 5, 5]), ...reps(1350, [5])];
+    expect(todaysTarget({ lastSets, prescription: "4x5", ...lift })?.weight).toBe(135);
+  });
+
+  it("takes the lighter weight when two weights have the same number of sets", () => {
+    expect(workingWeight([...reps(135, [5, 5]), ...reps(155, [5, 5])], 3)).toBe(135);
+    expect(workingWeight([...reps(135, [5, 5, 5]), ...reps(155, [5, 5, 5])], 3)).toBe(155);
+    expect(workingWeight(reps(null, [8]), 3)).toBeNull();
+  });
+
+  it("takes weight off when today asks for clearly more reps than last time", () => {
+    // 100 x 3,3,2 against 3x8-10: 100 for 8 would be a guess.
+    const missed = todaysTarget({ lastSets: reps(100, [3, 3, 2]), prescription: "3x8-10", ...lift });
+    expect(missed).toMatchObject({ kind: "lighter", reps: 8 });
+    expect(missed!.weight!).toBeLessThan(100);
+    expect(missed!.weight! % 5).toBe(0);
+    // A new phase: fives last time, eights today.
+    const phase = todaysTarget({ lastSets: reps(60, [5, 5, 5, 5]), prescription: "2-3x8", ...lift });
+    expect(phase).toMatchObject({ kind: "lighter", reps: 8 });
+    expect(phase!.weight!).toBeLessThan(60);
+  });
+
+  it("matches last time in the taper instead of asking for more reps", () => {
+    const target = todaysTarget({ lastSets: reps(60, [5, 5, 5, 5]), prescription: "2-3x8", deload: true, ...lift });
+    expect(target).toMatchObject({ kind: "match", weight: 60, reps: 5 });
+  });
+
+  it("names no weight when a lighter one can't be worked out", () => {
+    const target = todaysTarget({ lastSets: reps(2.5, [2, 2, 2]), prescription: "3x8-10", ...lift });
+    expect(target).toMatchObject({ kind: "restart", weight: null, reps: null });
+    expect(hasNumbers(target!)).toBe(false);
+    expect(meetsTarget({ weight: 500, reps: 50 }, target!)).toBe(false);
+  });
+
+  it("adds reps, not weight, when a plate is more than a tenth of the weight", () => {
+    // 5 lb shoulder raises must never become 10.
+    expect(todaysTarget({ lastSets: reps(5, [8, 8, 8]), prescription: "3x8", ...lift })).toMatchObject({
+      kind: "add-reps",
+      weight: 5,
+      reps: 9
+    });
+    expect(todaysTarget({ lastSets: reps(2.5, [8, 8, 8]), prescription: "3x8", ...lift })).toMatchObject({ weight: 2.5, reps: 9 });
+    expect(todaysTarget({ lastSets: reps(20, [11, 11, 11]), prescription: "3x8", ...lift })).toMatchObject({
+      kind: "hold",
+      weight: 20,
+      reps: 11
+    });
+  });
+
+  it("steps 2.5 under 50 once that is a tenth or less, and 5 from 50 up", () => {
+    expect(todaysTarget({ lastSets: reps(30, [8, 8, 8]), prescription: "3x8", ...lift })).toMatchObject({ kind: "add-weight", weight: 32.5 });
+    expect(todaysTarget({ lastSets: reps(45, [8, 8, 8]), prescription: "3x8", ...lift })).toMatchObject({ weight: 47.5 });
+    expect(todaysTarget({ lastSets: reps(50, [8, 8, 8]), prescription: "3x8", ...lift })).toMatchObject({ weight: 55 });
+  });
+
+  it("never adds weight to shoulder prehab lifts", () => {
+    const target = todaysTarget({ lastSets: reps(60, [10, 10, 10]), prescription: "3x8-10", holdWeight: true, ...lift });
+    expect(target).toMatchObject({ kind: "add-reps", weight: 60, reps: 11 });
+  });
+
+  it("matches last time after more than two weeks away", () => {
+    const target = todaysTarget({ lastSets: on("2026-12-05", reps(225, [5, 5, 5])), prescription: "3x5", now: NOW, ...lift });
+    expect(target).toMatchObject({ kind: "match", weight: 225, reps: 5 });
+    expect(target?.reason).toContain("20 days");
+  });
+
+  it("gives no numbers after more than six weeks away", () => {
+    const target = todaysTarget({ lastSets: on("2026-04-25", reps(225, [5, 5, 5])), prescription: "3x5", now: NOW, ...lift });
+    expect(target).toMatchObject({ kind: "restart", weight: null, reps: null, seconds: null });
+    expect(target?.reason).toContain("Start lighter");
+  });
+
+  it("pushes as usual within two weeks", () => {
+    const target = todaysTarget({ lastSets: on("2026-12-18", reps(225, [5, 5, 5])), prescription: "3x5", now: NOW, ...lift });
+    expect(target).toMatchObject({ kind: "add-weight", weight: 230 });
+    expect(daysSinceSets(on("2026-12-18", reps(225, [5])), NOW)).toBe(7);
+    expect(daysSinceSets(reps(225, [5]), NOW)).toBeNull();
+  });
+
+  it("goes one step at a time on bodyweight reps and holds, even far below the range", () => {
+    expect(todaysTarget({ lastSets: reps(null, [3, 3, 2]), prescription: "3x8-10", ...bodyweight })).toMatchObject({ reps: 3 });
+    expect(todaysTarget({ lastSets: holds(null, [10, 10, 10]), prescription: "3x30-45 sec", ...hold })).toMatchObject({ seconds: 15 });
+  });
+
+  it("holds a light loaded carry at the top instead of adding a big jump", () => {
+    expect(
+      todaysTarget({ lastSets: holds(20, [40, 40, 40]), prescription: "3x30-40 sec", takesWeight: true, timed: true })
+    ).toMatchObject({ kind: "hold", weight: 20, seconds: 40 });
   });
 });
 

@@ -2,26 +2,47 @@
 
 import { useTrackerContext } from "@/context/TrackerContext";
 import { getWorkoutDays } from "@/data/workoutPlan";
-import { useTodayISO } from "@/hooks/useToday";
+import { useTodayISO, useTodayName } from "@/hooks/useToday";
 import { useTrainingProfile } from "@/hooks/useTrainingProfile";
 import { recentPRFor, weeklyCoachNote } from "@/lib/coachNote";
-import { WEEKDAYS } from "@/lib/trainingProfile";
-import { weekCompletion } from "@/lib/weeklyAdjust";
+import { resolveWorkoutDays } from "@/lib/programResolution";
+import { WEEKDAYS, type Weekday } from "@/lib/trainingProfile";
+import { REPEAT_BELOW, weekCompletion } from "@/lib/weeklyAdjust";
 
 /** This week's coach note on Today (P-04d). */
 export function CoachNote() {
-  const { week, checked, prs, workoutDates } = useTrackerContext();
+  const { week, checked, prs, workoutDates, dataLoaded, loadError, teamOverride } = useTrackerContext();
   const { weekAdjust } = useTrainingProfile();
   const today = useTodayISO();
+  const todayName = useTodayName();
 
+  // Before the athlete's data arrives (or if it never does), nothing here
+  // would be about them: an athlete in week 14 must not read the week 1 note.
+  if (!dataLoaded || loadError) return null;
+
+  // A coach's or a starting program has its own days, so last week is counted
+  // against that program, not the 20-week plan (all seven days, as "This week" counts them).
+  const ownProgram = Boolean(teamOverride?.customProgram);
   const lastWeek = week - 1;
-  const planned = lastWeek >= 1 ? getWorkoutDays(lastWeek).reduce((sum, day) => sum + day.exercises.length, 0) : 0;
+  const planned =
+    lastWeek >= 1
+      ? resolveWorkoutDays(getWorkoutDays(lastWeek), lastWeek, teamOverride, {}).reduce(
+          (sum, day) => sum + day.exercises.length,
+          0
+        )
+      : 0;
+  const completionLastWeek = lastWeek >= 1 ? weekCompletion(checked ?? {}, lastWeek, planned) : null;
+  const todayIndex = WEEKDAYS.indexOf(todayName as Weekday);
+
   const note = weeklyCoachNote({
     week,
     deload: weekAdjust.deload,
-    repeatWeek: weekAdjust.repeatWeek,
-    completionLastWeek: lastWeek >= 1 ? weekCompletion(checked ?? {}, lastWeek, planned) : null,
-    gameDays: WEEKDAYS.filter((day) => weekAdjust.days[day] === "game"),
+    repeatWeek: completionLastWeek !== null && completionLastWeek < REPEAT_BELOW,
+    completionLastWeek,
+    // A game that has been played is no longer something to plan around.
+    gameDays: WEEKDAYS.filter((day, index) => weekAdjust.days[day] === "game" && index >= todayIndex),
+    today: todayName,
+    ownProgram,
     recentPR: recentPRFor(prs, today),
     isNew: workoutDates.length === 0
   });

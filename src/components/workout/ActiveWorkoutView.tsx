@@ -11,7 +11,7 @@ import { Skeleton, SkeletonRegion } from "@/components/shared/Skeleton";
 import { useDemo } from "@/context/DemoContext";
 import { getWorkoutDays, STANDARD_WARM_UP } from "@/data/workoutPlan";
 import { getExerciseNote, getExerciseTarget } from "@/lib/customProgram";
-import { formatLastTime, meetsTarget, todaysTarget } from "@/lib/doubleProgression";
+import { formatLastTime, hasNumbers, meetsTarget, parseTargetRange, todaysTarget } from "@/lib/doubleProgression";
 import { parseTargetPercent, weightForPercent } from "@/lib/percentOfMax";
 import { useActiveWorkoutSession } from "@/hooks/useActiveWorkoutSession";
 import { useExerciseSubstitutions } from "@/hooks/useExerciseSubstitutions";
@@ -20,6 +20,7 @@ import { useTrackerContext } from "@/context/TrackerContext";
 import { useTeamExercises } from "@/hooks/useTeamExercises";
 import { useTrainingProfile } from "@/hooks/useTrainingProfile";
 import { cuesFor, measureFor, TeamExercise } from "@/lib/teamExercises";
+import { isShoulderPrehab } from "@/lib/trainingProfile";
 import { formatSetValue, isJumpExercise, parseTargetSeconds, takesWeight } from "@/lib/exerciseMeasure";
 import { fireRestAlert, primeRestAlert } from "@/lib/restAlert";
 import { resumeExerciseIndex } from "@/lib/workoutResume";
@@ -35,6 +36,8 @@ const WEIGHT_INCREMENTS = [5, 10];
 const REPS_INCREMENTS = [1, 5];
 const SECONDS_INCREMENTS = [5, 15];
 const DEFAULT_HOLD_SECONDS = 30;
+// The 20-week plan tapers from here: less work on purpose, so targets only match last time.
+const TAPER_FROM_WEEK = 17;
 
 function vibrate(pattern: number | number[]) {
   if (typeof navigator !== "undefined" && "vibrate" in navigator) {
@@ -79,6 +82,7 @@ export function WorkoutModeView({
     sets,
     previousSets,
     lastSessionSets,
+    previousLoaded,
     estimatedMax,
     logSet,
     deleteSet,
@@ -316,10 +320,18 @@ export function WorkoutModeView({
     takesWeight: showWeight,
     timed: isTimed,
     jump: isJumpExercise(exercise),
-    deload: Boolean(trainingProfile.adjust?.deload)
+    // A lighter week, or the taper of the 20-week plan (a coach's own program has no taper).
+    deload: Boolean(trainingProfile.adjust?.deload) || (!teamOverride?.customProgram && session.week >= TAPER_FROM_WEEK),
+    holdWeight: isShoulderPrehab(exercise),
+    now: new Date()
   });
+  const targetNumbers = todayTarget != null && hasNumbers(todayTarget);
+  // Earlier sets load a moment after the page: hold the box's place so the form doesn't jump.
+  const awaitingTarget =
+    !previousLoaded && !isJumpExercise(exercise) && targetPercent == null && parseTargetRange(prescription) != null;
   const targetFilled =
     todayTarget != null &&
+    targetNumbers &&
     (todayTarget.weight == null || weight === String(todayTarget.weight)) &&
     (todayTarget.seconds != null ? seconds === String(todayTarget.seconds) : reps === String(todayTarget.reps));
   const targetSeconds = holdTarget ?? todayTarget?.seconds ?? parseTargetSeconds(prescription) ?? DEFAULT_HOLD_SECONDS;
@@ -340,7 +352,7 @@ export function WorkoutModeView({
 
   function fillTarget() {
     if (!todayTarget) return;
-    if (todayTarget.weight != null) setWeight(String(todayTarget.weight));
+    if (todayTarget.weight != null && showWeight) setWeight(String(todayTarget.weight));
     if (todayTarget.seconds != null) setSeconds(String(todayTarget.seconds));
     else if (todayTarget.reps != null) setReps(String(todayTarget.reps));
   }
@@ -498,19 +510,25 @@ export function WorkoutModeView({
                 <span className="micro">Last time</span>
                 <span className="today-target-last">{formatLastTime(lastSets, formatSetValue)}</span>
               </div>
-              <ArrowRight size={18} aria-hidden="true" className="today-target-arrow" />
-              <div className="today-target-cell">
-                <span className="micro micro-gold">Today</span>
-                <strong className="today-target-now">{formatSetValue(todayTarget)}</strong>
-              </div>
+              {targetNumbers && (
+                <>
+                  <ArrowRight size={18} aria-hidden="true" className="today-target-arrow" />
+                  <div className="today-target-cell">
+                    <span className="micro micro-gold">Today</span>
+                    <strong className="today-target-now">{formatSetValue(todayTarget)}</strong>
+                  </div>
+                </>
+              )}
             </div>
             <p className="today-target-reason">{todayTarget.reason}</p>
-            {!targetFilled && (
+            {targetNumbers && !targetFilled && (
               <button type="button" className="ghost today-target-use" onClick={fillTarget}>
                 Use {formatSetValue(todayTarget)}
               </button>
             )}
           </div>
+        ) : awaitingTarget ? (
+          <div className="today-target today-target-loading" aria-hidden="true" />
         ) : (
           lastTime && <p className="muted last-time">Last time: {formatSetValue(lastTime)}</p>
         )}

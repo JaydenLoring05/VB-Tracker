@@ -114,6 +114,7 @@ export function useTryWorkoutSession(initial: TryWorkout): WorkoutSessionControl
     sets: workout.sets,
     previousSets,
     lastSessionSets,
+    previousLoaded: true,
     estimatedMax,
     logSet,
     deleteSet,

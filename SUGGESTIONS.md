@@ -95,7 +95,13 @@ Rules for automated runs:
   top of the rep range earns 5 more and the reps restart at the bottom;
   otherwise the weight stays and the reps go up one. Bodyweight work adds a
   rep and holds add 5 seconds, up to the top of the range. A lighter week
-  (F-38) matches last time. No target for jumps, for "@ 75%" lifts (F-28
+  (F-38), the taper (weeks 17-20) and more than 14 days away match last
+  time; more than 6 weeks away shows last time with "start lighter" and no
+  numbers. When unsure the target holds or goes down: one heavy single or a
+  typo is ignored, a day that asks for clearly more reps takes weight off,
+  the step is 2.5 under 50 lb and never more than a tenth of the weight
+  (otherwise reps go up, to 3 past the top), and shoulder prehab lifts never
+  get heavier. No target for jumps, for "@ 75%" lifts (F-28
   names the weight) or on /try (no earlier workout). P-04d: a two-sentence
   note on Today, one about this week of the plan and one about the athlete
   (lighter week, game, missed week, new PR, strong week). Written by rules,

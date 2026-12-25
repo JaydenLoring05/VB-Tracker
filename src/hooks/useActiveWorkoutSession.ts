@@ -15,7 +15,7 @@ import { resolveWorkoutDays } from "@/lib/programResolution";
 import { createClient } from "@/lib/supabase/client";
 import { WorkoutSession, WorkoutSet } from "@/types";
 
-export type PreviousSet = { weight: number | null; reps: number | null; seconds: number | null };
+export type PreviousSet = { weight: number | null; reps: number | null; seconds: number | null; created_at?: string | null };
 
 export function useActiveWorkoutSession(sessionId: string) {
   const { userId, setExerciseChecked, addPR, reportSyncError, teamOverride, substitutions } = useTrackerContext();
@@ -32,6 +32,8 @@ export function useActiveWorkoutSession(sessionId: string) {
   const [previousSets, setPreviousSets] = useState<Record<string, PreviousSet>>({});
   // Every set of each exercise from the last workout it was in, for today's target (P-04c).
   const [lastSessionSets, setLastSessionSets] = useState<Record<string, PreviousSet[]>>({});
+  // False until the earlier sets have arrived (or failed to), so the screen can hold their place.
+  const [previousLoaded, setPreviousLoaded] = useState(false);
   const [maxWeightByExercise, setMaxWeightByExercise] = useState<Record<string, number>>({});
   const [maxSecondsByExercise, setMaxSecondsByExercise] = useState<Record<string, number>>({});
   // Best estimated one-rep max per exercise from earlier workouts, for "@ 75%" targets.
@@ -133,7 +135,9 @@ export function useActiveWorkoutSession(sessionId: string) {
       .neq("session_id", sessionId)
       .order("created_at", { ascending: false })
       .then(({ data, error }) => {
-        if (cancelled || error || !data) return;
+        if (cancelled) return;
+        setPreviousLoaded(true);
+        if (error || !data) return;
 
         const rows = data as WorkoutSet[];
         const lastSeen: Record<string, PreviousSet> = {};
@@ -149,7 +153,7 @@ export function useActiveWorkoutSession(sessionId: string) {
           Object.fromEntries(
             Object.entries(lastSessionSetsByExercise(rows)).map(([exercise, sets]) => [
               exercise,
-              sets.map((set) => ({ weight: set.weight, reps: set.reps, seconds: set.seconds ?? null }))
+              sets.map((set) => ({ weight: set.weight, reps: set.reps, seconds: set.seconds ?? null, created_at: set.created_at }))
             ])
           )
         );
@@ -402,6 +406,7 @@ export function useActiveWorkoutSession(sessionId: string) {
     sets,
     previousSets,
     lastSessionSets,
+    previousLoaded,
     estimatedMax,
     logSet,
     deleteSet,

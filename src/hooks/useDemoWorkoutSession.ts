@@ -108,6 +108,7 @@ export function useDemoWorkoutSession(workout: DemoWorkout): WorkoutSessionContr
     sets,
     previousSets,
     lastSessionSets,
+    previousLoaded: true,
     estimatedMax,
     logSet,
     deleteSet,
