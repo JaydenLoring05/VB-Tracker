@@ -31,7 +31,6 @@ Rules for automated runs:
 
 | ID | Item | Status | Source | Size |
 | --- | --- | --- | --- | --- |
-| B-17 | The workout summary opens partway down the page on phones, with "Workout Complete" off the top | building | bug | S |
 | P-04 | Season- and practice-adaptive plan: season phases, practice intensity, match-day rules, double progression with "last time → today's target", weekly coach note | planned | me | L |
 | P-05 | Test days: jump, broad jump, sprint, pro-agility and Max Day, retest prompts, self-reported vs coach-verified | planned | me | L |
 | P-04a | Season phase changes the plan: off-season, preseason and in-season volume and intensity (uses P-03's saved phase) | new | me | M |
@@ -54,7 +53,6 @@ Rules for automated runs:
 | F-11 | Beach-specific starting program | new | your idea | M |
 | F-12 | Pilot clock starts at the first athlete workout, not team creation | new | your idea | S |
 | F-13 | Weekly "you haven't trained yet" email to athletes | new | your idea | M |
-| B-18 | The sign-up form never says starting is free with no card, though the landing page does | building | bug | S |
 | R-01 | Database sets `latest_stats.updated_at` itself (needs SQL) | new | your idea | S |
 | R-02 | Coaches can read a guardian's email, not just the flag (needs SQL) | new | your idea | S |
 | R-03 | Automated tests for row-level security | new | your idea | M |
@@ -563,6 +561,8 @@ before this file became the backlog; `bug` rows are PRs titled `fix:`.
 
 | Item | Source | PR |
 | --- | --- | --- |
+| The sign-up form says starting is free with no card (B-18) | bug | #164 |
+| The workout summary opens at the top of the page on phones (B-17) | bug | #162 |
 | Public athletic resume with a highlight video link and Save as PDF; covered in the privacy policy and the data download (schema v69) (P-07) | me | #146 |
 | Install tip inside Instagram's browser, the used reset link message, and Resend and Stripe in the privacy policy (B-16) | bug | #161 |
 | First-run friction: one-tap start, greeting, install banner, email typos (B-15) | bug | #155 |
