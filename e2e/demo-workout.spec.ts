@@ -24,10 +24,16 @@ test("Workout Mode logs a set, flags a PR and finishes on /demo", async ({ page 
   await page.locator("#dashboard").getByRole("link", { name: WORKOUT_CTA }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Workout Mode" })).toBeVisible();
 
-  await page.getByPlaceholder("Weight").fill("160");
-  await page.getByPlaceholder("Reps").fill("5");
+  // Last time she got every rep at 155, so today's target is 5 more (P-04c).
+  const target = page.getByRole("group", { name: "Last time and today's target" });
+  await expect(target).toContainText("155 x 5, 5, 5, 5");
+  await expect(target).toContainText("160 x 5");
+  await target.getByRole("button", { name: "Use 160 x 5" }).click();
+  await expect(page.getByPlaceholder("Weight")).toHaveValue("160");
+  await expect(page.getByPlaceholder("Reps")).toHaveValue("5");
   await page.getByRole("button", { name: /Log Set/ }).click();
   await expect(page.getByText("NEW PR")).toBeVisible();
+  await expect(page.locator(".target-hit")).toBeVisible();
 
   await page.getByRole("button", { name: "Finish Workout" }).click();
   await expect(page.getByText(/Workout complete/i)).toBeVisible();
@@ -58,10 +64,16 @@ test("Workout controls fit narrow phones without horizontal scrolling", async ({
       expect(box!.x + box!.width).toBeLessThanOrEqual(width);
     }
   }
-  await page.getByPlaceholder("Weight").fill("160");
-  await page.getByPlaceholder("Reps").fill("5");
+  // Last time she got every rep at 155, so today's target is 5 more (P-04c).
+  const target = page.getByRole("group", { name: "Last time and today's target" });
+  await expect(target).toContainText("155 x 5, 5, 5, 5");
+  await expect(target).toContainText("160 x 5");
+  await target.getByRole("button", { name: "Use 160 x 5" }).click();
+  await expect(page.getByPlaceholder("Weight")).toHaveValue("160");
+  await expect(page.getByPlaceholder("Reps")).toHaveValue("5");
   await page.getByRole("button", { name: /Log Set/ }).click();
   await expect(page.getByText("NEW PR")).toBeVisible();
+  await expect(page.locator(".target-hit")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
 

@@ -112,6 +112,73 @@
   font-size: var(--fs-sm);
 }
 
+/* "Last time → today" (P-04c): what the athlete did, and what to beat. */
+.today-target {
+  margin-top: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid color-mix(in oklch, var(--gold) 35%, var(--border));
+  border-radius: var(--radius-lg);
+  background: color-mix(in oklch, var(--gold) 6%, var(--surface-2));
+}
+
+.today-target-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.today-target-cell {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.today-target-last {
+  color: var(--muted);
+  font-size: var(--fs-base);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.today-target-now {
+  color: var(--text);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.today-target-arrow {
+  color: var(--gold);
+}
+
+.today-target-reason {
+  margin: var(--sp-2) 0 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.today-target-use {
+  width: 100%;
+  margin-top: var(--sp-3);
+}
+
+.target-hit {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: var(--sp-2);
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in oklch, var(--green) 16%, transparent);
+  color: var(--green);
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
 .logged-sets {
   display: grid;
   gap: var(--sp-2);

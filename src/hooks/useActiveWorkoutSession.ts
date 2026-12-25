@@ -8,6 +8,7 @@ import { useTrainingProfile } from "@/hooks/useTrainingProfile";
 import { useExerciseSubstitutions } from "@/hooks/useExerciseSubstitutions";
 import { activeSecondsAfterWindow, buildActiveTimeFlushRequest } from "@/lib/activeTimeFlush";
 import { requestNotionSync } from "@/lib/notionSyncTrigger";
+import { lastSessionSetsByExercise } from "@/lib/doubleProgression";
 import { estimatedMaxByExercise } from "@/lib/percentOfMax";
 import { bestMarksByExercise, detectPersonalRecord, personalRecordEntry } from "@/lib/personalRecord";
 import { resolveWorkoutDays } from "@/lib/programResolution";
@@ -29,6 +30,8 @@ export function useActiveWorkoutSession(sessionId: string) {
   const [loadError, setLoadError] = useState(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [previousSets, setPreviousSets] = useState<Record<string, PreviousSet>>({});
+  // Every set of each exercise from the last workout it was in, for today's target (P-04c).
+  const [lastSessionSets, setLastSessionSets] = useState<Record<string, PreviousSet[]>>({});
   const [maxWeightByExercise, setMaxWeightByExercise] = useState<Record<string, number>>({});
   const [maxSecondsByExercise, setMaxSecondsByExercise] = useState<Record<string, number>>({});
   // Best estimated one-rep max per exercise from earlier workouts, for "@ 75%" targets.
@@ -142,6 +145,14 @@ export function useActiveWorkoutSession(sessionId: string) {
         const { maxWeight, maxSeconds } = bestMarksByExercise(rows);
 
         setPreviousSets(lastSeen);
+        setLastSessionSets(
+          Object.fromEntries(
+            Object.entries(lastSessionSetsByExercise(rows)).map(([exercise, sets]) => [
+              exercise,
+              sets.map((set) => ({ weight: set.weight, reps: set.reps, seconds: set.seconds ?? null }))
+            ])
+          )
+        );
         setMaxWeightByExercise(maxWeight);
         setMaxSecondsByExercise(maxSeconds);
         setEstimatedMax(estimatedMaxByExercise(rows));
@@ -390,6 +401,7 @@ export function useActiveWorkoutSession(sessionId: string) {
     session,
     sets,
     previousSets,
+    lastSessionSets,
     estimatedMax,
     logSet,
     deleteSet,

@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, ChevronLeft, ChevronRight, Trophy } from "lucide-react";
+import { ArrowRight, Check, CheckCircle2, ChevronLeft, ChevronRight, Trophy } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
@@ -11,6 +11,7 @@ import { Skeleton, SkeletonRegion } from "@/components/shared/Skeleton";
 import { useDemo } from "@/context/DemoContext";
 import { getWorkoutDays, STANDARD_WARM_UP } from "@/data/workoutPlan";
 import { getExerciseNote, getExerciseTarget } from "@/lib/customProgram";
+import { formatLastTime, meetsTarget, todaysTarget } from "@/lib/doubleProgression";
 import { parseTargetPercent, weightForPercent } from "@/lib/percentOfMax";
 import { useActiveWorkoutSession } from "@/hooks/useActiveWorkoutSession";
 import { useExerciseSubstitutions } from "@/hooks/useExerciseSubstitutions";
@@ -77,6 +78,7 @@ export function WorkoutModeView({
     session,
     sets,
     previousSets,
+    lastSessionSets,
     estimatedMax,
     logSet,
     deleteSet,
@@ -306,7 +308,21 @@ export function WorkoutModeView({
   const isTimed = measureFor(exercise, teamExercises) === "time";
   // Jumps and bodyweight work log reps (or seconds) only, no weight box (N-01).
   const showWeight = takesWeight(exercise);
-  const targetSeconds = holdTarget ?? parseTargetSeconds(prescription) ?? DEFAULT_HOLD_SECONDS;
+  // "Last time → today" (P-04c): earn the reps, then the weight. A coach's "@ 75%" wins.
+  const lastSets = lastSessionSets[exercise] ?? [];
+  const todayTarget = todaysTarget({
+    lastSets,
+    prescription,
+    takesWeight: showWeight,
+    timed: isTimed,
+    jump: isJumpExercise(exercise),
+    deload: Boolean(trainingProfile.adjust?.deload)
+  });
+  const targetFilled =
+    todayTarget != null &&
+    (todayTarget.weight == null || weight === String(todayTarget.weight)) &&
+    (todayTarget.seconds != null ? seconds === String(todayTarget.seconds) : reps === String(todayTarget.reps));
+  const targetSeconds = holdTarget ?? todayTarget?.seconds ?? parseTargetSeconds(prescription) ?? DEFAULT_HOLD_SECONDS;
   currentExerciseRef.current = exercise ?? null;
 
   function goToExercise(nextIndex: number) {
@@ -320,6 +336,13 @@ export function WorkoutModeView({
     setRestEndsAt(null);
     setRestOver(false);
     setShowCues(false);
+  }
+
+  function fillTarget() {
+    if (!todayTarget) return;
+    if (todayTarget.weight != null) setWeight(String(todayTarget.weight));
+    if (todayTarget.seconds != null) setSeconds(String(todayTarget.seconds));
+    else if (todayTarget.reps != null) setReps(String(todayTarget.reps));
   }
 
   function bumpWeight(amount: number) {
@@ -468,7 +491,29 @@ export function WorkoutModeView({
         )}
         {adaptNote && <p className="exercise-adapt-note">{adaptNote}</p>}
         {coachNote && <p className="exercise-coach-note">Coach: {coachNote}</p>}
-        {lastTime && <p className="muted last-time">Last time: {formatSetValue(lastTime)}</p>}
+        {todayTarget ? (
+          <div className="today-target" role="group" aria-label="Last time and today's target">
+            <div className="today-target-row">
+              <div className="today-target-cell">
+                <span className="micro">Last time</span>
+                <span className="today-target-last">{formatLastTime(lastSets, formatSetValue)}</span>
+              </div>
+              <ArrowRight size={18} aria-hidden="true" className="today-target-arrow" />
+              <div className="today-target-cell">
+                <span className="micro micro-gold">Today</span>
+                <strong className="today-target-now">{formatSetValue(todayTarget)}</strong>
+              </div>
+            </div>
+            <p className="today-target-reason">{todayTarget.reason}</p>
+            {!targetFilled && (
+              <button type="button" className="ghost today-target-use" onClick={fillTarget}>
+                Use {formatSetValue(todayTarget)}
+              </button>
+            )}
+          </div>
+        ) : (
+          lastTime && <p className="muted last-time">Last time: {formatSetValue(lastTime)}</p>
+        )}
         {/* N-01: jumps log reps here; a measured height or touch goes on the jump tracker (G-04). */}
         {!demo && !onSaveToAccount && isJumpExercise(exercise) && (
           <p className="muted">
@@ -514,6 +559,11 @@ export function WorkoutModeView({
               <div className={`logged-set${prSetIds[set.id] ? " logged-set-pr" : ""}`} key={set.id}>
                 <span>
                   Set {set.set_number}: {formatSetValue(set)}
+                  {todayTarget && meetsTarget(set, todayTarget) && (
+                    <span className="target-hit">
+                      <Check size={12} aria-hidden="true" /> Target
+                    </span>
+                  )}
                   {prSetIds[set.id] && (
                     <span className="pr-badge">
                       <Trophy size={12} /> New PR
