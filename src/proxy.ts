@@ -5,7 +5,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { isDeadSessionError } from "@/lib/authErrors";
 
 // Signed-in users are sent to the dashboard from these (marketing + sign-in).
-const AUTH_PAGES = ["/", "/login"];
+// /try is workout 1 before sign-up (B-20); an athlete with an account trains in the app.
+const AUTH_PAGES = ["/", "/login", "/try"];
 // Reachable without a session, and never bounced for a signed-in user: the pilot
 // application page, legal pages, and the email-link callback (a signed-in user
 // opening a password reset or confirmation link must still be able to finish it),

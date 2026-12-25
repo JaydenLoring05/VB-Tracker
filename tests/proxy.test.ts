@@ -66,7 +66,7 @@ describe("proxy: /demo", () => {
 });
 
 describe("proxy: signed out", () => {
-  it.each(["/", "/login", "/pilot", "/join", "/privacy", "/terms", "/auth/callback", "/join/A1B2C3", "/unsubscribe", "/view", "/resume"])("lets a visitor open %s", async (path) => {
+  it.each(["/", "/login", "/try", "/pilot", "/join", "/privacy", "/terms", "/auth/callback", "/join/A1B2C3", "/unsubscribe", "/view", "/resume"])("lets a visitor open %s", async (path) => {
     const response = await proxy(request(path));
     expect(isRedirect(response)).toBe(false);
   });
@@ -92,7 +92,7 @@ describe("proxy: signed out", () => {
 describe("proxy: signed in", () => {
   beforeEach(() => getUser.mockResolvedValue(signedIn));
 
-  it.each(["/", "/login"])("sends %s to the dashboard", async (path) => {
+  it.each(["/", "/login", "/try"])("sends %s to the dashboard", async (path) => {
     const response = await proxy(request(path));
 
     expect(isRedirect(response)).toBe(true);

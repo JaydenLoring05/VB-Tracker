@@ -23,6 +23,7 @@ import { MIN_PASSWORD_LENGTH, newPasswordProblem, passwordMatchState } from "@/l
 import { normalizeReferralCode, REFERRAL_KEY } from "@/lib/referral";
 import { parseSignupSource, SIGNUP_SOURCE_KEY } from "@/lib/signupSource";
 import { createClient } from "@/lib/supabase/client";
+import { readTryWorkout, requestTryWorkoutSave } from "@/lib/tryWorkoutStorage";
 
 import "@/styles/auth.css";
 import "@/styles/guardian.css";
@@ -62,6 +63,8 @@ export default function LoginPage() {
   const [needsConfirmation, setNeedsConfirmation] = useState(false);
   const [resendState, setResendState] = useState<ResendState>("idle");
   const [resetSent, setResetSent] = useState(false);
+  // A workout done on /try that isn't on an account yet (B-20).
+  const [workoutToSave, setWorkoutToSave] = useState(false);
   const emailRef = useRef<HTMLInputElement>(null);
   const confirmRef = useRef<HTMLInputElement>(null);
 
@@ -72,6 +75,9 @@ export default function LoginPage() {
   }, [error]);
 
   useEffect(() => {
+    const tried = readTryWorkout();
+    setWorkoutToSave(tried !== null && !tried.saved && tried.sets.length > 0);
+
     const params = new URLSearchParams(window.location.search);
 
     const authError = params.get("authError");
@@ -238,6 +244,9 @@ export default function LoginPage() {
       return;
     }
 
+    // A new account made in this browser keeps the workout done before it.
+    requestTryWorkoutSave();
+
     if (data.session && data.user) {
       const trimmedName = name.trim();
       if (trimmedName) {
@@ -272,6 +281,7 @@ export default function LoginPage() {
       } catch {
         // Storage blocked: onboarding asks the age again.
       }
+      requestTryWorkoutSave();
     }
     setLoading(true);
     const supabase = createClient();
@@ -292,17 +302,21 @@ export default function LoginPage() {
 
   return (
     <main id="main-content" tabIndex={-1} className="auth-shell">
-      <Link href="/" className="auth-back-link">
-        <span aria-hidden="true">←</span> Back to NextRep
+      <Link href={workoutToSave ? "/try" : "/"} className="auth-back-link">
+        <span aria-hidden="true">←</span> {workoutToSave ? "Back to your workout" : "Back to NextRep"}
       </Link>
 
       <div className="panel auth-card">
         <div className="auth-brand">
           <Brand />
         </div>
-        <h1>{mode === "sign-in" ? "Welcome back" : "Create your account"}</h1>
+        <h1>{mode === "sign-in" ? "Welcome back" : workoutToSave ? "Save your workout" : "Create your account"}</h1>
         <p className="muted">
-          {mode === "sign-up" ? "Your first workout is free. No card needed." : "NextRep: Athlete Operating System"}
+          {mode === "sign-in"
+            ? "NextRep: Athlete Operating System"
+            : workoutToSave
+              ? "Make a free account and it's saved to it. No card needed."
+              : "Your first workout is free. No card needed."}
         </p>
 
         <form className="auth-form" onSubmit={handleSubmit} aria-busy={loading}>

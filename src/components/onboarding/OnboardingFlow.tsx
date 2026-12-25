@@ -6,6 +6,7 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import { useTrackerContext } from "@/context/TrackerContext";
 import { WORKOUT_CTA_HREF } from "@/lib/dashboardCta";
 import { requestStartToday } from "@/lib/startToday";
+import { clearTryWorkout, readTryWorkout } from "@/lib/tryWorkoutStorage";
 import { needsSetup, SETUP_PENDING_KEY } from "@/lib/accountSetup";
 import { GuardianFields } from "@/components/guardian/GuardianFields";
 import {
@@ -97,6 +98,17 @@ export function OnboardingFlow() {
 
   const [saving, setSaving] = useState(false);
 
+  // Did workout 1 on /try before signing up (B-20): start from the answers given there.
+  const [tried, setTried] = useState<"finished" | "open" | null>(null);
+  useEffect(() => {
+    const workout = readTryWorkout();
+    if (!workout?.saveRequested) return;
+    setPosition(workout.answers.position);
+    setYearsLifting(workout.answers.yearsLifting);
+    setSoreAreas(workout.answers.injuries);
+    if (workout.sets.length > 0) setTried(workout.session.ended_at ? "finished" : "open");
+  }, []);
+
   useEffect(() => {
     let stored: string | null = null;
     try {
@@ -148,6 +160,8 @@ export function OnboardingFlow() {
   // Setup is finished: the next sign-in goes to the dashboard, not back here.
   useEffect(() => {
     if (step !== "done") return;
+    // Setup has used the answers from /try. One that hasn't saved yet stays for TryWorkoutSaver.
+    if (readTryWorkout()?.saved) clearTryWorkout();
     const supabase = createClient();
     supabase.auth.getUser().then(({ data }) => {
       if (needsSetup(data.user?.user_metadata)) {
@@ -713,10 +727,11 @@ export function OnboardingFlow() {
                 ? "Your plan is set up around you. You can join a team any time."
                 : "You're on the roster and your plan is ready."}
           </p>
+          {tried === "finished" && workoutDates.length > 0 && <p>Workout 1 is saved to your account.</p>}
           <div className="onboarding-finish">
             {offersWorkout && (
               <button type="button" className="onboarding-start" onClick={startFirstWorkout}>
-                Start workout 1
+                {tried === "open" ? "Continue workout 1" : "Start workout 1"}
               </button>
             )}
             <button type="button" className={offersWorkout ? "ghost" : undefined} onClick={finish}>

@@ -59,10 +59,13 @@ const NO_TEAM_EXERCISES: TeamExercise[] = [];
 export function WorkoutModeView({
   controller,
   onExit,
+  onSaveToAccount,
   teamExercises = NO_TEAM_EXERCISES
 }: {
   controller: WorkoutSessionController;
   onExit?: () => void;
+  /** Set on /try (B-20): there is no account yet, and the summary asks for one to keep the workout. */
+  onSaveToAccount?: () => void;
   /** The team's own exercises (F-22), for their cues and reps-or-time. The demo has none. */
   teamExercises?: TeamExercise[];
 }) {
@@ -274,6 +277,7 @@ export function WorkoutModeView({
         rpe={session.rpe}
         onRateRPE={updateSessionRPE}
         onDone={onExit}
+        onSaveToAccount={onSaveToAccount}
       />
     );
   }
@@ -378,7 +382,7 @@ export function WorkoutModeView({
     setIsFinishing(true);
     const result = await finishWorkout(resolvedExercises);
     // The layout decides the weekly free limit on the server, so have it look again.
-    if (result && !demo) router.refresh();
+    if (result && !demo && !onSaveToAccount) router.refresh();
     setIsFinishing(false);
 
     if (result) {
@@ -466,7 +470,7 @@ export function WorkoutModeView({
         {coachNote && <p className="exercise-coach-note">Coach: {coachNote}</p>}
         {lastTime && <p className="muted last-time">Last time: {formatSetValue(lastTime)}</p>}
         {/* N-01: jumps log reps here; a measured height or touch goes on the jump tracker (G-04). */}
-        {!demo && isJumpExercise(exercise) && (
+        {!demo && !onSaveToAccount && isJumpExercise(exercise) && (
           <p className="muted">
             Measured a jump?{" "}
             <Link href="/stats#jumps" target="_blank" className="dashboard-inline-link">

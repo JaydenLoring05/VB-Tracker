@@ -19,7 +19,8 @@ export function WorkoutSummary({
   sets,
   rpe,
   onRateRPE,
-  onDone
+  onDone,
+  onSaveToAccount
 }: {
   day: string;
   durationSeconds: number | null;
@@ -28,6 +29,8 @@ export function WorkoutSummary({
   onRateRPE?: (rpe: number) => Promise<boolean>;
   /** Replaces the default "Back to Dashboard" navigation. */
   onDone?: () => void;
+  /** A visitor with no account yet (B-20): asks for one, in place of the invite and the dashboard button. */
+  onSaveToAccount?: () => void;
 }) {
   const router = useRouter();
   const [savingRPE, setSavingRPE] = useState(false);
@@ -59,6 +62,21 @@ export function WorkoutSummary({
         </div>
       </div>
 
+      {/* First, above the numbers: on a phone it would otherwise be a full screen down. */}
+      {onSaveToAccount && (
+        <section className="workout-invite" aria-labelledby="workout-save-heading">
+          <h3 id="workout-save-heading">{sets.length > 0 ? "Keep this workout" : "Keep your plan"}</h3>
+          <p className="muted">
+            {sets.length > 0
+              ? "It's only on this device right now. Make a free account to save it and see your week 1 plan. No card."
+              : "Make a free account to see your week 1 plan. No card."}
+          </p>
+          <button type="button" onClick={onSaveToAccount}>
+            {sets.length > 0 ? "Save my workout" : "Make a free account"}
+          </button>
+        </section>
+      )}
+
       <div className="grid-4 workout-summary-stats">
         <div className="card">
           <h3>Duration</h3>
@@ -81,7 +99,7 @@ export function WorkoutSummary({
         </div>
       </div>
 
-      <InviteTeammate />
+      {!onSaveToAccount && <InviteTeammate />}
 
       {exerciseNames.length > 0 && (
         <div className="workout-summary-list">
@@ -131,7 +149,9 @@ export function WorkoutSummary({
         </div>
       )}
 
-      <button onClick={() => (onDone ? onDone() : router.push("/dashboard"))}>Back to Dashboard</button>
+      {!onSaveToAccount && (
+        <button onClick={() => (onDone ? onDone() : router.push("/dashboard"))}>Back to Dashboard</button>
+      )}
     </div>
   );
 }
