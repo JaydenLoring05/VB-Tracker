@@ -89,6 +89,7 @@ export function DemoTrackerProvider({
 
       // Static sample data never fails to load.
       loadError: false,
+      dataLoaded: true,
       reloadData: () => {}
     };
   }, [data, requestSignup]);

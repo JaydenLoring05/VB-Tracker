@@ -31,6 +31,7 @@ Rules for automated runs:
 
 | ID | Item | Status | Source | Size |
 | --- | --- | --- | --- | --- |
+| B-19 | New athletes get a workout on day one: workout 1 on a rest day, and "Start workout 1" at the end of setup | building | me | S |
 | P-04 | Season- and practice-adaptive plan: season phases, practice intensity, match-day rules, double progression with "last time → today's target", weekly coach note | planned | me | L |
 | P-05 | Test days: jump, broad jump, sprint, pro-agility and Max Day, retest prompts, self-reported vs coach-verified | planned | me | L |
 | P-04a | Season phase changes the plan: off-season, preseason and in-season volume and intensity (uses P-03's saved phase) | new | me | M |
@@ -122,6 +123,14 @@ Rules for automated runs:
 
 ### Bugs
 
+- **B-19. Nothing to do on day one.** The first sign-up from the Instagram
+  ad joined on Thursday 2026-12-24. Volleyball starting programs train
+  Monday, Wednesday and Friday, so Today said "Rest", /workout said "Nothing
+  to log" with Start turned off, and the last setup screen only led to the
+  dashboard. They logged nothing. (Why they left is a guess from one person.)
+  Until an athlete finishes a workout, a rest day now offers the first
+  training day of their week on Today and /workout, and setup ends with
+  "Start workout 1". Not offered on a game day or the day before one.
 - **B-04. The Workout Mode browser test fails on rest days.**
   `e2e/demo-workout.spec.ts` (then `demo-workout-and-film.spec.ts`) clicked "Start Today's Workout" on the
   demo athlete view. On a rest day (every Sunday) `DashboardCards` shows

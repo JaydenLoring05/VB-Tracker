@@ -178,6 +178,8 @@ export type TrackerContextValue = {
    * badges and streaks (G-01 to G-03).
    */
   workoutDates: string[];
+  /** True once the plan and workout history have been read. False while (re)loading or if that failed. */
+  dataLoaded: boolean;
 
   syncError: string | null;
   syncRetry: (() => void) | null;
@@ -220,6 +222,7 @@ export function TrackerProvider({
   const [startingProgram, setStartingProgramState] = useState<StartingProgramKey | null>(null);
   const [workoutStreak, setWorkoutStreak] = useState(0);
   const [workoutDates, setWorkoutDates] = useState<string[]>([]);
+  const [dataLoaded, setDataLoaded] = useState(false);
   const [syncError, setSyncError] = useState<string | null>(null);
   const [syncRetry, setSyncRetry] = useState<(() => void) | null>(null);
   const [loadError, setLoadError] = useState(false);
@@ -357,6 +360,7 @@ export function TrackerProvider({
 
     async function load() {
       setLoadError(false);
+      setDataLoaded(false);
 
       try {
         await loadAll();
@@ -559,6 +563,7 @@ export function TrackerProvider({
         .map((row) => todayISO(new Date(row.ended_at)));
       setWorkoutDates(finishedDates);
       setWorkoutStreak(computeStreak(new Set(finishedDates)));
+      if (!cancelled) setDataLoaded(true);
     }
 
     load();
@@ -912,6 +917,7 @@ export function TrackerProvider({
     setStartingProgram,
     workoutStreak,
     workoutDates,
+    dataLoaded,
     syncError,
     syncRetry,
     reportSyncError,

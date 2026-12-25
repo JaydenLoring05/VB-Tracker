@@ -91,3 +91,7 @@
 .week1-days { list-style: none; margin: var(--sp-3) 0 0; padding: 0; display: grid; gap: var(--sp-2); }
 .week1-days li { display: grid; grid-template-columns: 6.5rem 1fr; gap: var(--sp-2); }
 .week1-highlights { display: block; font-size: 0.85em; }
+
+/* B-19: "You're all set" leads with workout 1; the dashboard is the quiet option. */
+.onboarding-finish { display: grid; gap: var(--sp-2); }
+.onboarding-start { min-height: 56px; font-size: var(--fs-lg); }

@@ -11,6 +11,7 @@ import { TeamNudge } from "@/components/dashboard/TeamNudge";
 import { ProgressRing } from "@/components/shared/ProgressRing";
 import { statusTone } from "@/components/shared/StatusLabel";
 import { useTrackerContext } from "@/context/TrackerContext";
+import { useFirstWorkoutDay } from "@/hooks/useFirstWorkoutDay";
 import { useTodayISO, useTodayName } from "@/hooks/useToday";
 import { useTrainingProfile } from "@/hooks/useTrainingProfile";
 import { resolveWorkoutDays } from "@/lib/programResolution";
@@ -24,7 +25,7 @@ import { useRecoveryStats } from "@/hooks/useRecoveryStats";
 import { usePushTrainingDays } from "@/hooks/usePushTrainingDays";
 import { useStartWorkout } from "@/hooks/useStartWorkout";
 import { useWorkoutProgress } from "@/hooks/useWorkoutProgress";
-import { START_WORKOUT_LABEL, todayWorkoutCta } from "@/lib/dashboardCta";
+import { FIRST_WORKOUT_LABEL, START_WORKOUT_LABEL, todayWorkoutCta } from "@/lib/dashboardCta";
 import { exercisePreview, recoveryTipFor } from "@/lib/recoveryTips";
 import { requestStartToday } from "@/lib/startToday";
 
@@ -59,14 +60,18 @@ export function DashboardCards() {
   usePushTrainingDays(weekDays.filter((day) => !day.rest && day.exercises.length > 0).map((day) => day.day));
   const trainingDays = weekDays.filter((day) => !day.rest && day.exercises.length > 0).length;
   const badges = useBadges(trainingDays, referrals.signups);
-  const cta = todayWorkoutCta(todayWorkout, Boolean(openSession), openSession?.id);
-  const isRestDay = cta.isRestDay;
+  const firstDay = useFirstWorkoutDay(weekDays);
+  const cta = todayWorkoutCta(todayWorkout, Boolean(openSession), openSession?.id, firstDay !== null);
+  // A new athlete who joined on a rest day sees workout 1 here, not "Rest" (B-19).
+  const showsFirst = cta.label === FIRST_WORKOUT_LABEL;
+  const heroWorkout = showsFirst && firstDay ? firstDay : todayWorkout;
+  const isRestDay = cta.isRestDay && !showsFirst;
   // Already trained today: let them look before starting a second workout.
-  const startsNow = cta.label === START_WORKOUT_LABEL && !workoutDates.includes(todayISO);
+  const startsNow = showsFirst || (cta.label === START_WORKOUT_LABEL && !workoutDates.includes(todayISO));
   const ringColor = RECOVERY_COLOR[status.label] ?? "var(--gold)";
   const phase = getPhase(week);
   const recentPRs = prs.slice(0, 3);
-  const preview = exercisePreview(todayWorkout?.exercises ?? []);
+  const preview = exercisePreview(heroWorkout?.exercises ?? []);
   const restTip = recoveryTipFor(todayISO);
 
   return (
@@ -74,12 +79,12 @@ export function DashboardCards() {
       <section id="dashboard" className="panel today-hero" aria-labelledby="today-title">
         <p className="micro micro-gold">Today &middot; {today}</p>
         <h2 id="today-title" className="today-title">
-          {todayWorkout?.title ?? "Rest day"}
+          {heroWorkout?.title ?? "Rest day"}
         </h2>
         <p className="muted today-meta">
           {isRestDay
             ? "Recovery day. Sleep, mobility and a light walk count."
-            : `${todayWorkout?.exercises.length ?? 0} exercises${todayWorkout?.minutes ? ` · ${todayWorkout.minutes} min` : ""}`}
+            : `${heroWorkout?.exercises.length ?? 0} exercises${heroWorkout?.minutes ? ` · ${heroWorkout.minutes} min` : ""}`}
           {streak.current > 0 && (
             <span className="dashboard-streak">
               <Flame size={14} aria-hidden="true" />
@@ -100,6 +105,10 @@ export function DashboardCards() {
           <p className="muted today-freeze-note">A freeze saved your streak yesterday. Train today to keep it going.</p>
         )}
 
+        {showsFirst && (
+          <p className="today-first-note">Your plan rests today, but you don&apos;t have to wait. Here&apos;s workout 1.</p>
+        )}
+
         {isRestDay
           ? restTip && (
               <p className="today-rest-tip">
@@ -108,7 +117,7 @@ export function DashboardCards() {
               </p>
             )
           : preview.shown.length > 0 && (
-              <ul className="today-exercises" aria-label="Today's exercises">
+              <ul className="today-exercises" aria-label={showsFirst ? "Workout 1 exercises" : "Today's exercises"}>
                 {preview.shown.map((name) => (
                   <li key={name}>{name}</li>
                 ))}

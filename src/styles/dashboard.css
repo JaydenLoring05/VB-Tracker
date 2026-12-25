@@ -309,6 +309,12 @@
   color: var(--gold);
 }
 
+/* B-19: a new athlete's first workout, offered on a rest day. */
+.today-first-note {
+  margin: 0 0 var(--sp-4);
+  line-height: 1.45;
+}
+
 /* G-02: level and progress to the next one, under the Start button. */
 .today-level {
   display: grid;
