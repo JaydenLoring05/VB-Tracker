@@ -449,7 +449,7 @@ export function deloadTarget(target: string): string {
 }
 
 const SEASON_NOTE: Record<"preseason" | "inSeason", string> = {
-  preseason: "Preseason: lifts take the low end of the sets. The jumping stays as written.",
+  preseason: "Preseason: lifts take the low end of their sets. The jumping stays as written.",
   inSeason: "In season: fewer sets on lifts and jumps, so your legs are there for matches."
 };
 
@@ -587,9 +587,11 @@ export function adaptWorkoutDays(
       const target = existing ?? getPrescription(week, exercise);
       const scaled = setLevel ? scaleTargetForLevel(target, setLevel) : target;
       const cut = reduced.has(exercise) ? reduceTargetForInjury(scaled) : scaled;
-      // A lighter week already drops a set, so the season doesn't take another.
-      const lighter = profile.adjust?.deload ? deloadTarget(cut) : seasonTarget(cut, exercise, profile.season);
-      if (lighter !== cut && !profile.adjust?.deload && !options.coachProgram) seasonChanged = true;
+      // The season first, then a lighter week on top of it (never below 2
+      // sets), so low recovery always means less than the athlete's usual week.
+      const seasoned = seasonTarget(cut, exercise, profile.season);
+      if (seasoned !== cut && !options.coachProgram) seasonChanged = true;
+      const lighter = profile.adjust?.deload ? deloadTarget(seasoned) : seasoned;
       targets[exercise] = options.coachProgram ? cut : lighter;
     });
 

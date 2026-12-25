@@ -329,6 +329,16 @@ export function WorkoutModeView({
   // Earlier sets load a moment after the page: hold the box's place so the form doesn't jump.
   const awaitingTarget =
     !previousLoaded && !isJumpExercise(exercise) && targetPercent == null && parseTargetRange(prescription) != null;
+  // A signed-in athlete's first go at a lift that will get targets.
+  const firstTime =
+    !demo &&
+    !onSaveToAccount &&
+    previousLoaded &&
+    lastSets.length === 0 &&
+    !lastTime &&
+    !isJumpExercise(exercise) &&
+    targetPercent == null &&
+    parseTargetRange(prescription) != null;
   const targetFilled =
     todayTarget != null &&
     targetNumbers &&
@@ -529,6 +539,14 @@ export function WorkoutModeView({
           </div>
         ) : awaitingTarget ? (
           <div className="today-target today-target-loading" aria-hidden="true" />
+        ) : firstTime ? (
+          // Takes the loading box's place, so the form below doesn't jump.
+          <div className="today-target today-target-first">
+            <span className="micro">First time</span>
+            <p className="today-target-reason">
+              Nothing to beat yet. Log your sets today and next time this shows what you did and what to aim for.
+            </p>
+          </div>
         ) : (
           lastTime && <p className="muted last-time">Last time: {formatSetValue(lastTime)}</p>
         )}

@@ -66,11 +66,32 @@ describe("the week in each season", () => {
     expect(preseason.adjustNote ?? "").not.toContain("Preseason");
   });
 
-  it("does not take a second set on a lighter week", () => {
-    const day = monday(profile({ season: "inSeason", adjust: { deload: true, days: {} } }));
-    expect(day.targets?.["Hip Thrust"]).toBe("3x8");
+  it("a lighter week in season is less than in season alone, and never below 2 sets", () => {
+    const lighter = { deload: true, days: {} };
+    const sets = (target: string | undefined) => Number(target?.split("x")[0]);
+    for (const week of [2, 6, 10, 14, 18]) {
+      const days = getWorkoutDays(week);
+      const inSeason = adaptWorkoutDays(days, week, profile({ season: "inSeason" }));
+      const both = adaptWorkoutDays(days, week, profile({ season: "inSeason", adjust: lighter }));
+      inSeason.forEach((day, index) => {
+        day.exercises.forEach((exercise) => {
+          const usual = sets(day.targets?.[exercise]);
+          const low = sets(both[index].targets?.[exercise]);
+          if (!Number.isFinite(usual) || !/^\d+x/.test(day.targets?.[exercise] ?? "")) return;
+          expect(low, `${week} ${day.day} ${exercise}`).toBeLessThanOrEqual(usual);
+          expect(low, `${week} ${day.day} ${exercise}`).toBeGreaterThanOrEqual(Math.min(2, usual));
+          if (usual > 2) expect(low, `${week} ${day.day} ${exercise}`).toBeLessThan(usual);
+        });
+      });
+    }
+    // Week 14 deadlift: 4-5x5 as written, 4x5 in season, 3x5 on a lighter week in season.
+    const deadlift = (p: TrainingProfile) =>
+      adaptWorkoutDays(getWorkoutDays(14), 14, p).find((day) => day.day === "Monday")!.targets?.["Trap Bar Deadlift or RDL"];
+    expect(deadlift(profile({ season: "inSeason" }))).toBe("4x5");
+    expect(deadlift(profile({ season: "inSeason", adjust: lighter }))).toBe("3x5");
+    const day = monday(profile({ season: "inSeason", adjust: lighter }));
     expect(day.adjustNote).toContain("Lighter week");
-    expect(day.adjustNote).not.toContain("In season");
+    expect(day.adjustNote).toContain("In season");
   });
 
   it("leaves a coach's own program alone", () => {

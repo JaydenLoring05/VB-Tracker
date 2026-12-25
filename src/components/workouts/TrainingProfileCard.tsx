@@ -23,7 +23,7 @@ import {
 // What each season does to the week (P-04a). A coach's own program is never changed.
 const SEASON_SUMMARY: Record<SeasonPhase, string> = {
   offSeason: "Off-season: the full plan. This is when you build.",
-  preseason: "Preseason: lifts take the low end of the sets, jumping stays as written.",
+  preseason: "Preseason: where a lift gives a range of sets, you do the low end. Jumping stays as written.",
   inSeason: "In season: fewer sets on lifts and jumps, so your legs are there for matches."
 };
 
@@ -33,7 +33,7 @@ const SEASON_SUMMARY: Record<SeasonPhase, string> = {
  */
 export function TrainingProfileCard({ adaptedCount }: { adaptedCount?: number }) {
   const { profile, checkInAreas, weekAdjust, setProfile } = useTrainingProfile();
-  const { week, setWeek, setProgramStartDate } = useTrackerContext();
+  const { week, setWeek, setProgramStartDate, teamOverride } = useTrackerContext();
   const [repeating, setRepeating] = useState(false);
   const season = profile.season ?? "offSeason";
   const checkInOnly = checkInAreas.filter((area) => !profile.injuries.includes(area));
@@ -118,7 +118,11 @@ export function TrainingProfileCard({ adaptedCount }: { adaptedCount?: number })
           </button>
         ))}
       </div>
-      <p className="muted training-profile-summary">{SEASON_SUMMARY[season]}</p>
+      <p className="muted training-profile-summary">
+        {teamOverride?.customProgram
+          ? "You're on a set program, so its sets stay as written whatever the season."
+          : SEASON_SUMMARY[season]}
+      </p>
 
       <p className="training-profile-label">Sore or injured (pick any)</p>
       <div className="filter-row" role="group" aria-label="Sore or injured areas">

@@ -127,6 +127,14 @@
   background: var(--surface-2);
 }
 
+.today-target-first {
+  display: grid;
+  align-content: center;
+  min-height: 150px;
+  border-color: var(--border);
+  background: var(--surface-2);
+}
+
 .today-target-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
