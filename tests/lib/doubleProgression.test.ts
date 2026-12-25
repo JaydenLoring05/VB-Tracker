@@ -8,6 +8,7 @@ import {
   meetsTarget,
   parseTargetRange,
   todaysTarget,
+  setNumbersProblem,
   workingWeight
 } from "@/lib/doubleProgression";
 import { formatSetValue } from "@/lib/exerciseMeasure";
@@ -289,5 +290,25 @@ describe("formatLastTime", () => {
     expect(formatLastTime(holds(null, [35, 30]), formatSetValue)).toBe("35s, 30s");
     expect(formatLastTime(reps(null, [8, 7]), formatSetValue)).toBe("8 reps, 7 reps");
     expect(formatLastTime([], formatSetValue)).toBe("");
+  });
+
+  it("counts a set saved twice once, so a duplicate never earns more weight", () => {
+    const row = (set_number: number, id: string) => ({
+      id, session_id: "s1", exercise: "Squat", set_number, weight: 190, reps: 5, seconds: null, created_at: "2026-12-20T18:00:00Z"
+    });
+    const rows = [row(3, "d"), row(3, "c"), row(2, "b"), row(1, "a")];
+    const last = lastSessionSetsByExercise(rows).Squat;
+    expect(last).toHaveLength(3);
+    expect(todaysTarget({ lastSets: last, prescription: "4x5", takesWeight: true, timed: false })).toMatchObject({ weight: 190 });
+  });
+
+  it("refuses numbers nobody lifts", () => {
+    const ok = { weight: 135, reps: 5, seconds: null };
+    expect(setNumbersProblem(ok)).toBeNull();
+    expect(setNumbersProblem({ weight: null, reps: 12, seconds: null })).toBeNull();
+    expect(setNumbersProblem({ weight: null, reps: null, seconds: 45 })).toBeNull();
+    for (const weight of [-135, 0, 10000, 99999999, Number.NaN]) expect(setNumbersProblem({ ...ok, weight })).toContain("Weight");
+    for (const reps of [0, -3, 999, 2.5]) expect(setNumbersProblem({ ...ok, reps })).toContain("Reps");
+    for (const seconds of [0, -5, 99999]) expect(setNumbersProblem({ weight: null, reps: null, seconds })).toContain("Seconds");
   });
 });

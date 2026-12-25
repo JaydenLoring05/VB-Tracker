@@ -18,6 +18,15 @@ describe("weeklyCoachNote", () => {
     expect(weeklyCoachNote({ ...base, week: 2 }).title).toBe("Week 2 · Foundation Phase");
   });
 
+  it("after week 20 says the plan is finished, not taper", () => {
+    const note = weeklyCoachNote({ ...base, week: 20, planFinished: true });
+    expect(note.title).toBe("20-week plan finished");
+    expect(note.lines[0]).toContain("pick a week to restart");
+    expect(note.lines.join(" ")).not.toContain("Taper");
+    expect(weeklyCoachNote({ ...base, week: 20, planFinished: true, ownProgram: true }).title).toBe("Week 20");
+    expect(weeklyCoachNote({ ...base, week: 20 }).lines[0]).toContain("Taper");
+  });
+
   it("says one thing about the week when there is nothing personal to add", () => {
     expect(weeklyCoachNote(base).lines).toHaveLength(1);
   });

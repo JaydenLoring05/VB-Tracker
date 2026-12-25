@@ -11,7 +11,9 @@ import { Skeleton, SkeletonRegion } from "@/components/shared/Skeleton";
 import { useDemo } from "@/context/DemoContext";
 import { getWorkoutDays, STANDARD_WARM_UP } from "@/data/workoutPlan";
 import { getExerciseNote, getExerciseTarget } from "@/lib/customProgram";
-import { formatLastTime, hasNumbers, meetsTarget, parseTargetRange, todaysTarget } from "@/lib/doubleProgression";
+import { formatLastTime, hasNumbers, meetsTarget, parseTargetRange, setNumbersProblem, todaysTarget } from "@/lib/doubleProgression";
+import { planIsFinished } from "@/lib/programSchedule";
+import { todayISO } from "@/lib/storage";
 import { parseTargetPercent, weightForPercent } from "@/lib/percentOfMax";
 import { useActiveWorkoutSession } from "@/hooks/useActiveWorkoutSession";
 import { useExerciseSubstitutions } from "@/hooks/useExerciseSubstitutions";
@@ -92,7 +94,7 @@ export function WorkoutModeView({
   const demo = useDemo();
   const router = useRouter();
 
-  const [exerciseIndex, setExerciseIndex] = useState(0);
+  const [pickedIndex, setExerciseIndex] = useState(0);
   const [weight, setWeight] = useState("");
   const [reps, setReps] = useState("");
   const [seconds, setSeconds] = useState("");
@@ -118,7 +120,7 @@ export function WorkoutModeView({
   const touchedRef = useRef(false);
 
   const { resolveExercise, setSubstitution } = useExerciseSubstitutions();
-  const { teamOverride, substitutions, stats } = useTrackerContext();
+  const { teamOverride, substitutions, stats, programStartDate } = useTrackerContext();
   const { effectiveProfile: trainingProfile } = useTrainingProfile();
 
   const day = useMemo(
@@ -297,8 +299,14 @@ export function WorkoutModeView({
     );
   }
 
+  // The list can get shorter mid-workout (sore areas cleared in another tab,
+  // a coach's program arriving), so never point past its end.
+  const exerciseIndex = Math.min(pickedIndex, resolvedExercises.length - 1);
   const originalExercise = day.exercises[exerciseIndex];
   const exercise = resolvedExercises[exerciseIndex];
+  // Past week 20 the plan shows week 20 again and again. That is not a taper:
+  // targets go back to building on last time.
+  const planFinished = planIsFinished(programStartDate, todayISO());
   const exerciseSets = sets.filter((s) => s.exercise === exercise);
   const lastTime = previousSets[exercise];
   const cues = cuesFor(originalExercise, teamExercises);
@@ -321,7 +329,7 @@ export function WorkoutModeView({
     timed: isTimed,
     jump: isJumpExercise(exercise),
     // A lighter week, or the taper of the 20-week plan (a coach's own program has no taper).
-    deload: Boolean(trainingProfile.adjust?.deload) || (!teamOverride?.customProgram && session.week >= TAPER_FROM_WEEK),
+    deload: Boolean(trainingProfile.adjust?.deload) || (!teamOverride?.customProgram && !planFinished && session.week >= TAPER_FROM_WEEK),
     holdWeight: isShoulderPrehab(exercise),
     now: new Date()
   });
@@ -372,7 +380,13 @@ export function WorkoutModeView({
     setSeconds(String(Math.max(0, current + amount)));
   }
 
-  const canLogSet = (isTimed ? seconds.trim() !== "" && Number(seconds) > 0 : reps.trim() !== "") && !isLogging;
+  // Numbers a person could really have done; a typo like 10000 would become next time's target.
+  const numbersProblem = setNumbersProblem({
+    weight: showWeight && weight.trim() !== "" ? Number(weight) : null,
+    reps: isTimed || reps.trim() === "" ? null : Number(reps),
+    seconds: isTimed && seconds.trim() !== "" ? Number(seconds) : null
+  });
+  const canLogSet = (isTimed ? seconds.trim() !== "" : reps.trim() !== "") && !numbersProblem && !isLogging;
 
   async function handleLogSet(event: FormEvent) {
     event.preventDefault();
@@ -699,6 +713,11 @@ export function WorkoutModeView({
               </div>
             </div>
             )}
+            {numbersProblem ? (
+              <p className="micro set-numbers-problem" role="alert">
+                {numbersProblem}
+              </p>
+            ) : null}
             <button type="submit" disabled={!canLogSet}>
               <CheckCircle2 size={16} /> {isLogging ? "Saving…" : "Log Set"}
             </button>

@@ -655,3 +655,8 @@
   font-size: var(--fs-sm);
   border-color: color-mix(in oklch, var(--green) 40%, var(--border));
 }
+
+.set-numbers-problem {
+  margin: 0;
+  color: var(--danger, #ff8a7a);
+}
