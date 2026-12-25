@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useRef, useState } from "react";
 
 import { useTrackerContext } from "@/context/TrackerContext";
+import { WORKOUT_CTA_HREF } from "@/lib/dashboardCta";
+import { requestStartToday } from "@/lib/startToday";
 import { needsSetup, SETUP_PENDING_KEY } from "@/lib/accountSetup";
 import { GuardianFields } from "@/components/guardian/GuardianFields";
 import {
@@ -53,7 +55,7 @@ const COMPETITIVE_LEVELS = ["Middle School", "JV", "Varsity", "Club", "College"]
 export function OnboardingFlow() {
   const router = useRouter();
   const { updateProfile } = useProfile();
-  const { setStartingProgram } = useTrackerContext();
+  const { setStartingProgram, reloadData, workoutDates } = useTrackerContext();
   const { createTeam, joinTeam, error: teamError } = useTeam();
   const { profile: savedTrainingProfile, setProfile: setTrainingProfile } = useTrainingProfile();
 
@@ -136,6 +138,7 @@ export function OnboardingFlow() {
       setSaving(false);
       if (ok) {
         await clearPendingInvite();
+        reloadData();
         setStep("done");
       }
     });
@@ -282,6 +285,9 @@ export function OnboardingFlow() {
 
     setSaving(false);
     if (ok && role === "athlete" && pendingInvite) await clearPendingInvite();
+    // The coach's program replaces the starting one, so read the plan again
+    // before the athlete can start workout 1 from it.
+    if (ok && role === "athlete") reloadData();
     if (ok) setStep("done");
   }
 
@@ -308,6 +314,14 @@ export function OnboardingFlow() {
   function finish() {
     router.push(role === "coach" ? "/coach" : "/dashboard");
   }
+
+  // Straight into the workout: today's, or their first one if the plan rests
+  // today (B-19). /workout picks which, once the plan has loaded.
+  function startFirstWorkout() {
+    requestStartToday();
+    router.push(WORKOUT_CTA_HREF);
+  }
+  const offersWorkout = role === "athlete" && workoutDates.length === 0;
 
   return (
     <div className="panel onboarding-flow" ref={flowRef}>
@@ -696,9 +710,19 @@ export function OnboardingFlow() {
             {role === "coach"
               ? "Your team is ready. Share your invite code with athletes from the coach dashboard."
               : solo
-                ? "Your plan is set up around you. Start today's workout from the dashboard, and join a team any time."
-                : "You're on the roster. Your dashboard is ready."}
+                ? "Your plan is set up around you. You can join a team any time."
+                : "You're on the roster and your plan is ready."}
           </p>
+          <div className="onboarding-finish">
+            {offersWorkout && (
+              <button type="button" className="onboarding-start" onClick={startFirstWorkout}>
+                Start workout 1
+              </button>
+            )}
+            <button type="button" className={offersWorkout ? "ghost" : undefined} onClick={finish}>
+              Go to {role === "coach" ? "Coach Dashboard" : "Dashboard"}
+            </button>
+          </div>
           {role === "athlete" && previewProfile && (
             <Week1Card
               preview={week1Preview({
@@ -709,9 +733,6 @@ export function OnboardingFlow() {
               })}
             />
           )}
-          <button type="button" onClick={finish}>
-            Go to {role === "coach" ? "Coach Dashboard" : "Dashboard"}
-          </button>
         </div>
       )}
     </div>

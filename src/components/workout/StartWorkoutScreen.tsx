@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { getWorkoutDays } from "@/data/workoutPlan";
 import { getExerciseTarget } from "@/lib/customProgram";
 import { resolveWorkoutDays } from "@/lib/programResolution";
+import { useFirstWorkoutDay } from "@/hooks/useFirstWorkoutDay";
 import { useStartWorkout } from "@/hooks/useStartWorkout";
 import { useTrackerContext } from "@/context/TrackerContext";
 import { useTrainingProfile } from "@/hooks/useTrainingProfile";
@@ -14,35 +15,38 @@ import { countAdaptations } from "@/lib/trainingProfile";
 import { TrainingProfileCard } from "@/components/workouts/TrainingProfileCard";
 
 export function StartWorkoutScreen() {
-  const { week, teamOverride, substitutions } = useTrackerContext();
+  const { week, teamOverride, substitutions, dataLoaded, loadError } = useTrackerContext();
   const { effectiveProfile: trainingProfile } = useTrainingProfile();
   const { loading, starting, checkFailed, openSession, startWorkout, resumeWorkout } = useStartWorkout();
   const today = useTodayName();
   const [pickedDay, setSelectedDay] = useState<string | null>(null);
-  // Opened from "Start Today's Workout": start it without a second tap.
+  // Opened from "Start Today's Workout" or "Start Workout 1": start it without a second tap.
   const [autoStart, setAutoStart] = useState(() => hasStartTodayRequest());
-  const selectedDay = pickedDay ?? today;
-
   const workoutDays = resolveWorkoutDays(getWorkoutDays(week), week, teamOverride, substitutions, trainingProfile);
+  // A new athlete on a rest day gets their first workout picked for them (B-19).
+  const firstDay = useFirstWorkoutDay(workoutDays);
+  const suggestedDay = firstDay?.day ?? today;
+  const selectedDay = pickedDay ?? suggestedDay;
   const day = workoutDays.find((d) => d.day === selectedDay) ?? workoutDays[0];
 
   // Used up as soon as the page opens, so coming back here later never starts another one.
   useEffect(() => clearStartTodayRequest(), []);
 
-  const canAutoStart = !openSession && !checkFailed && day.day === today && day.exercises.length > 0;
+  const canAutoStart = !openSession && !checkFailed && day.day === suggestedDay && day.exercises.length > 0;
   useEffect(() => {
-    if (!autoStart || loading || !today) return;
+    // Wait for the plan too: right after joining a team it is still being read.
+    if (!autoStart || loading || !today || (!dataLoaded && !loadError)) return;
     setAutoStart(false);
-    if (canAutoStart) void startWorkout(today);
+    if (canAutoStart) void startWorkout(suggestedDay);
     // startWorkout is new on every render; this must run once per request.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [autoStart, loading, today, canAutoStart]);
+  }, [autoStart, loading, today, dataLoaded, loadError, suggestedDay, canAutoStart]);
 
   if (autoStart || (starting && pickedDay === null)) {
     return (
       <div className="workout-mode-shell">
         <div className="panel" role="status">
-          <p className="muted">Starting today&apos;s workout…</p>
+          <p className="muted">Starting your workout…</p>
         </div>
       </div>
     );
@@ -81,6 +85,10 @@ export function StartWorkoutScreen() {
             </button>
           ))}
         </div>
+
+        {firstDay && selectedDay === firstDay.day && (
+          <p>Your plan rests today, but you don&apos;t have to wait. Here&apos;s workout 1.</p>
+        )}
 
         <div className="workout-mode-preview">
           <h3>{day.title}</h3>

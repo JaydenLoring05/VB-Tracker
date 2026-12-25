@@ -1,6 +1,7 @@
 /**
  * "Start Today's Workout" on the dashboard goes to /workout, which starts
- * today's workout itself when it was opened from that button.
+ * today's workout itself when it was opened from that button. "Start Workout 1"
+ * does the same: on a rest day /workout starts the athlete's first workout.
  *
  * It goes through /workout, not straight to a new session, because that page is
  * behind the weekly free limit (AccessGate) and /workout/<id> isn't.

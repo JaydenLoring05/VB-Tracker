@@ -12,10 +12,16 @@ import type { WorkoutDay } from "@/types";
 
 export const START_WORKOUT_LABEL = "Start Today's Workout";
 export const CONTINUE_WORKOUT_LABEL = "Continue Workout";
+export const FIRST_WORKOUT_LABEL = "Start Workout 1";
 export const REST_DAY_WORKOUT_LABEL = "Want to train anyway? Pick a workout";
 
 /** Every label `todayWorkoutCta` can return. The e2e spec builds its locator from this. */
-export const WORKOUT_CTA_LABELS = [START_WORKOUT_LABEL, CONTINUE_WORKOUT_LABEL, REST_DAY_WORKOUT_LABEL] as const;
+export const WORKOUT_CTA_LABELS = [
+  START_WORKOUT_LABEL,
+  CONTINUE_WORKOUT_LABEL,
+  FIRST_WORKOUT_LABEL,
+  REST_DAY_WORKOUT_LABEL
+] as const;
 
 /** Where the call to action goes when no workout is in progress, rest day or not. */
 export const WORKOUT_CTA_HREF = "/workout";
@@ -40,11 +46,14 @@ export type WorkoutCta = {
  * @param hasOpenSession True when the athlete left a workout part-finished.
  * @param openSessionId That workout's id. "Continue Workout" opens it directly.
  *   Without it the button falls back to /workout, which offers Resume.
+ * @param offerFirstWorkout True when a brand-new athlete has a workout to start
+ *   even though today is a rest day (see firstWorkoutDay).
  */
 export function todayWorkoutCta(
   todayWorkout: WorkoutDay | undefined,
   hasOpenSession: boolean,
-  openSessionId?: string | null
+  openSessionId?: string | null,
+  offerFirstWorkout = false
 ): WorkoutCta {
   const isRestDay = !todayWorkout || Boolean(todayWorkout.rest);
 
@@ -54,6 +63,9 @@ export function todayWorkoutCta(
     // began a second, empty session, so it looked like nothing had saved.
     const href = openSessionId ? workoutSessionHref(openSessionId) : WORKOUT_CTA_HREF;
     return { label: CONTINUE_WORKOUT_LABEL, href, isRestDay, prominent: true };
+  }
+  if (isRestDay && offerFirstWorkout) {
+    return { label: FIRST_WORKOUT_LABEL, href: WORKOUT_CTA_HREF, isRestDay, prominent: true };
   }
   if (isRestDay) {
     return { label: REST_DAY_WORKOUT_LABEL, href: WORKOUT_CTA_HREF, isRestDay, prominent: false };
