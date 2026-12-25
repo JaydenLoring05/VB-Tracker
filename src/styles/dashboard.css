@@ -490,3 +490,23 @@
 .challenge-me {
   box-shadow: inset 0 0 0 1px var(--gold);
 }
+
+/* P-04d: this week's coach note, between today's workout and the summary lines. */
+.coach-note {
+  margin-top: var(--sp-4);
+  border-left: 3px solid var(--gold);
+}
+
+.coach-note .micro {
+  margin: 0 0 var(--sp-2);
+}
+
+.coach-note-line {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.coach-note-line + .coach-note-line {
+  margin-top: var(--sp-2);
+  color: var(--muted);
+}

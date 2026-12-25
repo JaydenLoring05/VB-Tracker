@@ -4,6 +4,7 @@ import { ArrowRight, Flame, Moon, Snowflake } from "lucide-react";
 import Link from "next/link";
 
 import { BadgesLine } from "@/components/dashboard/BadgesLine";
+import { CoachNote } from "@/components/dashboard/CoachNote";
 import { ChallengeLine } from "@/components/dashboard/ChallengeLine";
 import { PushReminderNudge } from "@/components/dashboard/PushReminderNudge";
 import { ShareProgressButton } from "@/components/dashboard/ShareProgressButton";
@@ -181,6 +182,8 @@ export function DashboardCards() {
           />
         </div>
       </section>
+
+      <CoachNote />
 
       <TeamNudge />
       <PushReminderNudge />
