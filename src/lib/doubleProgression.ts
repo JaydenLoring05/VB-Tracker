@@ -88,10 +88,14 @@ const plural = (count: number, word: string) => `${count} ${word}${count === 1 ?
  * sets. A set far heavier than the one below it (a one-off, or a typo)
  * never becomes the working weight.
  */
-export function workingWeight(sets: LoggedSet[], minSets: number): number | null {
+export function workingWeight(sets: LoggedSet[], minSets: number, minReps = 0): number | null {
   const counts = new Map<number, number>();
+  const fewest = new Map<number, number>();
   sets.forEach((set) => {
-    if (finite(set.weight) && set.weight > 0) counts.set(set.weight, (counts.get(set.weight) ?? 0) + 1);
+    if (!finite(set.weight) || set.weight <= 0) return;
+    counts.set(set.weight, (counts.get(set.weight) ?? 0) + 1);
+    const done = finite(set.reps) ? set.reps : 0;
+    fewest.set(set.weight, Math.min(fewest.get(set.weight) ?? done, done));
   });
   if (counts.size === 0) return null;
   const weights = [...counts.keys()].sort((a, b) => a - b);
@@ -99,14 +103,20 @@ export function workingWeight(sets: LoggedSet[], minSets: number): number | null
   if (enough.length > 0) return enough[enough.length - 1];
   // No weight has the full sets. Take the most-used; among equals (sets that
   // ramp up, 95, 135, 155, 175) the heaviest that isn't a leap from the one
-  // below it, so the top set of a ramp counts and a typo doesn't.
+  // below it and was done for about the prescribed reps, so the top set of a
+  // ramp counts and a typo or a heavy single doesn't.
   const most = Math.max(...counts.values());
   const tied = weights.filter((weight) => counts.get(weight) === most);
-  for (let index = tied.length - 1; index > 0; index--) {
-    const below = weights[weights.indexOf(tied[index]) - 1];
-    if (tied[index] <= below * OUTLIER_FACTOR) return tied[index];
+  const steady = tied.filter((weight, index) => {
+    if (index === 0) return true;
+    return weight <= weights[weights.indexOf(weight) - 1] * OUTLIER_FACTOR;
+  });
+  for (let index = steady.length - 1; index >= 0; index--) {
+    if ((fewest.get(steady[index]) ?? 0) >= minReps) return steady[index];
   }
-  return tied[0];
+  // Nothing was done for those reps: the heaviest weight done for the most reps.
+  const mostReps = Math.max(...steady.map((weight) => fewest.get(weight) ?? 0));
+  return steady.filter((weight) => (fewest.get(weight) ?? 0) === mostReps).pop() ?? tied[0];
 }
 
 /** Whole days between the newest of these sets and `now`, or null when no set has a date. */
@@ -178,7 +188,7 @@ export function todaysTarget(input: {
     ? `It's been ${daysAway} days. Match last time before you push again.`
     : "Lighter week: match last time and stop there.";
 
-  const topWeight = takesWeight ? workingWeight(lastSets, range.sets) : null;
+  const topWeight = takesWeight ? workingWeight(lastSets, range.sets, timed ? 0 : range.low - 1) : null;
   // Only the working sets count: lighter warm-up sets don't hold the weight
   // back, and a heavier one-off doesn't push it up.
   const working = topWeight != null ? lastSets.filter((set) => set.weight === topWeight) : lastSets;

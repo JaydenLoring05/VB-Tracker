@@ -97,6 +97,17 @@ describe("todaysTarget holds or goes down when unsure", () => {
     expect(workingWeight([...reps(135, [5]), ...reps(1350, [5])], 3)).toBe(135);
     expect(workingWeight([...reps(95, [5]), ...reps(135, [5]), ...reps(275, [1])], 3)).toBe(135);
     expect(workingWeight([...reps(135, [5, 5]), ...reps(155, [5, 5])], 3)).toBe(155);
+    // A ramp that ends in a heavy single: the working weight is where the reps were.
+    const peak = [...reps(95, [5]), ...reps(135, [5]), ...reps(155, [3]), ...reps(175, [1])];
+    expect(workingWeight(peak, 4, 4)).toBe(135);
+    expect(todaysTarget({ lastSets: peak, prescription: "4x5", deload: true, ...lift })).toMatchObject({ weight: 135 });
+    const old = new Date(Date.now() - 20 * 86400000).toISOString();
+    expect(
+      todaysTarget({ lastSets: peak.map((set) => ({ ...set, created_at: old })), prescription: "4x5", now: new Date(), ...lift })
+    ).toMatchObject({ kind: "match", weight: 135 });
+    const light = [...reps(50, [5]), ...reps(60, [5]), ...reps(70, [3]), ...reps(80, [1])];
+    expect(todaysTarget({ lastSets: light, prescription: "4x5", deload: true, ...lift })).toMatchObject({ weight: 60 });
+    expect(workingWeight([...reps(135, [2]), ...reps(155, [1])], 3, 4)).toBe(135);
     // A ramp's top set never earns more weight by itself.
     const ramp = [...reps(95, [5]), ...reps(135, [5]), ...reps(155, [5]), ...reps(175, [5])];
     expect(todaysTarget({ lastSets: ramp, prescription: "4x5", ...lift })).toMatchObject({ kind: "add-reps", weight: 175, reps: 5 });
