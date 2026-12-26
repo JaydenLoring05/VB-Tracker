@@ -36,8 +36,6 @@ Rules for automated runs:
 | P-05 | Test days: jump, broad jump, sprint, pro-agility and Max Day, retest prompts, self-reported vs coach-verified | planned | me | L |
 | P-04a | Season phase changes the plan: off-season, preseason and in-season volume and intensity (uses P-03's saved phase) | building | me | M |
 | P-04b | Practice intensity and match-day rules: a hard practice makes the lift lighter; game day and the day before | new | me | M |
-| P-04c | Double progression: "last time → today's target" on each lift in Workout Mode | building | me | M |
-| P-04d | A weekly coach note on Today | building | me | S |
 | P-05a | Test day: log broad jump, sprint and pro-agility next to vertical and approach (needs SQL) | new | me | M |
 | P-05b | Max Day: a test day for estimated maxes on the main lifts | new | me | M |
 | P-05c | Retest prompts every 4 weeks, and self-reported vs coach-verified results (needs SQL) | new | me | M |
@@ -608,6 +606,8 @@ before this file became the backlog; `bug` rows are PRs titled `fix:`.
 
 | Item | Source | PR |
 | --- | --- | --- |
+| A weekly coach note on Today, two sentences built from the athlete's own week (P-04d) | me | #168 |
+| "Last time → today's target" on each lift in Workout Mode; sets can't save twice and impossible numbers are refused (P-04c) | me | #168 |
 | New athletes get a workout on day one: workout 1 on a rest day, and "Start workout 1" at the end of setup (B-19) | me | #166 |
 | The sign-up form says starting is free with no card (B-18) | bug | #164 |
 | The workout summary opens at the top of the page on phones (B-17) | bug | #162 |
