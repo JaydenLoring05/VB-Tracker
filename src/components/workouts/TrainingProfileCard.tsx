@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { useTrackerContext } from "@/context/TrackerContext";
 import { useTrainingProfile } from "@/hooks/useTrainingProfile";
+import { SEASON_PHASES, type SeasonPhase } from "@/lib/onboardingQuiz";
 import { startDateForWeek } from "@/lib/programSchedule";
 import { todayISO } from "@/lib/storage";
 import {
@@ -19,14 +20,22 @@ import {
   WEEKDAYS
 } from "@/lib/trainingProfile";
 
+// What each season does to the week (P-04a). A coach's own program is never changed.
+const SEASON_SUMMARY: Record<SeasonPhase, string> = {
+  offSeason: "Off-season: the full plan. This is when you build.",
+  preseason: "Preseason: where a lift gives a range of sets, you do the low end. Jumping stays as written.",
+  inSeason: "In season: fewer sets on lifts and jumps, so your legs are there for matches."
+};
+
 /**
  * Level and sore-area picker (F-31). The plan everywhere in the app
  * (Workouts, Start a Workout, the dashboard) adapts to what's picked here.
  */
 export function TrainingProfileCard({ adaptedCount }: { adaptedCount?: number }) {
   const { profile, checkInAreas, weekAdjust, setProfile } = useTrainingProfile();
-  const { week, setWeek, setProgramStartDate } = useTrackerContext();
+  const { week, setWeek, setProgramStartDate, teamOverride } = useTrackerContext();
   const [repeating, setRepeating] = useState(false);
+  const season = profile.season ?? "offSeason";
   const checkInOnly = checkInAreas.filter((area) => !profile.injuries.includes(area));
 
   const setDayRole = (day: Weekday, role: DayRole | "off") => {
@@ -93,6 +102,27 @@ export function TrainingProfileCard({ adaptedCount }: { adaptedCount?: number })
           </button>
         ))}
       </div>
+
+      <p className="training-profile-label">Season</p>
+      <div className="filter-row" role="group" aria-label="Season">
+        {SEASON_PHASES.map((option) => (
+          <button
+            key={option.value}
+            type="button"
+            className={season === option.value ? "" : "ghost"}
+            aria-pressed={season === option.value}
+            title={option.hint}
+            onClick={() => setProfile({ ...profile, season: option.value })}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+      <p className="muted training-profile-summary">
+        {teamOverride?.customProgram
+          ? "You're on a set program, so its sets stay as written whatever the season."
+          : SEASON_SUMMARY[season]}
+      </p>
 
       <p className="training-profile-label">Sore or injured (pick any)</p>
       <div className="filter-row" role="group" aria-label="Sore or injured areas">

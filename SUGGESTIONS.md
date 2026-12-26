@@ -34,10 +34,8 @@ Rules for automated runs:
 | B-20 | Visitors can do workout 1 before signing up, then make a free account to save it | building | me | M |
 | P-04 | Season- and practice-adaptive plan: season phases, practice intensity, match-day rules, double progression with "last time → today's target", weekly coach note | planned | me | L |
 | P-05 | Test days: jump, broad jump, sprint, pro-agility and Max Day, retest prompts, self-reported vs coach-verified | planned | me | L |
-| P-04a | Season phase changes the plan: off-season, preseason and in-season volume and intensity (uses P-03's saved phase) | new | me | M |
+| P-04a | Season phase changes the plan: off-season, preseason and in-season volume and intensity (uses P-03's saved phase) | building | me | M |
 | P-04b | Practice intensity and match-day rules: a hard practice makes the lift lighter; game day and the day before | new | me | M |
-| P-04c | Double progression: "last time → today's target" on each lift in Workout Mode | building | me | M |
-| P-04d | A weekly coach note on Today | building | me | S |
 | P-05a | Test day: log broad jump, sprint and pro-agility next to vertical and approach (needs SQL) | new | me | M |
 | P-05b | Max Day: a test day for estimated maxes on the main lifts | new | me | M |
 | P-05c | Retest prompts every 4 weeks, and self-reported vs coach-verified results (needs SQL) | new | me | M |
@@ -105,7 +103,16 @@ Rules for automated runs:
   names the weight) or on /try (no earlier workout). P-04d: a two-sentence
   note on Today, one about this week of the plan and one about the athlete
   (lighter week, game, missed week, new PR, strong week). Written by rules,
-  not by a person or a model. Still `new`: P-04a and P-04b.
+  not by a person or a model. Still `new`: P-04b.
+- **P-04a is being built (2026-12-25), on top of P-04c and P-04d.** Same
+  ask from Jayden; it was `new`. Off-season (the onboarding default) is the
+  plan as written. Preseason: loaded lifts take the low end of a set range,
+  jumps stay. In season: loaded lifts and jumps take the low end of a range,
+  or one set fewer (never below 2). Rehab, core and mobility never change, a
+  lighter week (F-38) doesn't take a second set, and a coach's own program
+  is left alone. The athlete can change the season on "Your plan fits you".
+  Volume only: intensity (percentages, weights) is not changed. Uses
+  `profiles.season_phase` from `schema_v66`, so no new SQL.
 - **PH1-1 to PH1-5 (Phase 1).** Five PRs titled "Phase 1 #1" to "#5" were
   opened on 2026-11-22 with no rows here. #3 (#132) and #5 (#131) merged
   and are under Shipped; #1 (#135), #2 (#134) and #4 (#133) are open.
@@ -599,6 +606,8 @@ before this file became the backlog; `bug` rows are PRs titled `fix:`.
 
 | Item | Source | PR |
 | --- | --- | --- |
+| A weekly coach note on Today, two sentences built from the athlete's own week (P-04d) | me | #168 |
+| "Last time → today's target" on each lift in Workout Mode; sets can't save twice and impossible numbers are refused (P-04c) | me | #168 |
 | New athletes get a workout on day one: workout 1 on a rest day, and "Start workout 1" at the end of setup (B-19) | me | #166 |
 | The sign-up form says starting is free with no card (B-18) | bug | #164 |
 | The workout summary opens at the top of the page on phones (B-17) | bug | #162 |
