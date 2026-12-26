@@ -41,6 +41,19 @@ export function programWeekOn(startDate: string, date: string): number | null {
   return Math.floor((target - start) / (7 * DAY_MS)) + 1;
 }
 
+/** Weeks in the built-in plan. */
+const PLAN_WEEKS = 20;
+
+/**
+ * True once `today` is past the last week of the 20-week plan. The app then
+ * keeps showing week 20, so anything tied to "the taper" must check this first.
+ */
+export function planIsFinished(startDate: string | null | undefined, today: string): boolean {
+  if (!startDate) return false;
+  const week = programWeekOn(startDate, today);
+  return week != null && week > PLAN_WEEKS;
+}
+
 /** The start date (a Monday) that makes `today` fall in `week`. */
 export function startDateForWeek(week: number, today: string): string {
   const safeWeek = Math.max(1, Math.floor(week) || 1);

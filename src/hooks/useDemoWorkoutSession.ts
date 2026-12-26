@@ -35,18 +35,21 @@ export function useDemoWorkoutSession(workout: DemoWorkout): WorkoutSessionContr
 
   const best = useRef({
     weight: Object.fromEntries(
-      Object.entries(workout.previousSets).map(([exercise, set]) => [exercise, set.weight ?? 0])
+      Object.entries(workout.lastSessionSets).map(([exercise, sets]) => [exercise, Math.max(0, ...sets.map((set) => set.weight ?? 0))])
     ) as Record<string, number>,
     seconds: Object.fromEntries(
-      Object.entries(workout.previousSets).map(([exercise, set]) => [exercise, set.seconds ?? 0])
+      Object.entries(workout.lastSessionSets).map(([exercise, sets]) => [exercise, Math.max(0, ...sets.map((set) => set.seconds ?? 0))])
     ) as Record<string, number>
   });
 
   const previousSets = useMemo(() => workout.previousSets, [workout]);
+  const lastSessionSets = useMemo(() => workout.lastSessionSets, [workout]);
   const estimatedMax = useMemo(
     () =>
       estimatedMaxByExercise(
-        Object.entries(workout.previousSets).map(([exercise, set]) => ({ exercise, weight: set.weight, reps: set.reps }))
+        Object.entries(workout.lastSessionSets).flatMap(([exercise, sets]) =>
+          sets.map((set) => ({ exercise, weight: set.weight, reps: set.reps }))
+        )
       ),
     [workout]
   );
@@ -104,6 +107,8 @@ export function useDemoWorkoutSession(workout: DemoWorkout): WorkoutSessionContr
     session,
     sets,
     previousSets,
+    lastSessionSets,
+    previousLoaded: true,
     estimatedMax,
     logSet,
     deleteSet,

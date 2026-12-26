@@ -56,6 +56,8 @@ export function useTryWorkoutSession(initial: TryWorkout): WorkoutSessionControl
   }, [finished]);
 
   const previousSets = useMemo(() => ({}), []);
+  // A visitor has no earlier workout, so there is no "last time" to build a target from.
+  const lastSessionSets = useMemo(() => ({}), []);
   const estimatedMax = useMemo(() => ({}), []);
 
   async function logSet(exercise: string, weight: number | null, reps: number | null, seconds: number | null = null) {
@@ -111,6 +113,8 @@ export function useTryWorkoutSession(initial: TryWorkout): WorkoutSessionControl
     session: workout.session,
     sets: workout.sets,
     previousSets,
+    lastSessionSets,
+    previousLoaded: true,
     estimatedMax,
     logSet,
     deleteSet,

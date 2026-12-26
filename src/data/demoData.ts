@@ -45,6 +45,8 @@ export type DemoWorkout = {
   week: number;
   day: string;
   previousSets: Record<string, DemoPreviousSet>;
+  /** Every set of each exercise from her last workout, for "last time → today's target" (P-04c). */
+  lastSessionSets: Record<string, DemoPreviousSet[]>;
 };
 
 export type DemoData = {
@@ -127,6 +129,7 @@ const BLUEPRINTS: Blueprint[] = [
     prs: [
       { exercise: "Vertical Jump", value: "25.5", unit: "in", daysAgo: 2, note: "Testing day PR, up 2.5 in since preseason" },
       { exercise: "Approach Jump", value: "31", unit: "in", daysAgo: 2 },
+      { exercise: "Vertical Jump", value: "24.5", unit: "in", daysAgo: 30 },
       { exercise: "Back Squat", value: "135", unit: "lb", daysAgo: 24 },
       { exercise: "Trap Bar Deadlift", value: "185", unit: "lb", daysAgo: 38 }
     ]
@@ -483,34 +486,50 @@ function buildCalendar(teamId: string, anchor: Date): TeamCalendarEvent[] {
 // session: it has weighted lifts, a timed hold and bodyweight reps, so it
 // shows every kind of set. These are Ava's numbers from last week.
 const DEMO_WORKOUT_DAY = "Monday";
-const DEMO_PREVIOUS_SETS: Record<string, DemoPreviousSet> = {
-  "Trap Bar Deadlift or RDL": { weight: 155, reps: 5, seconds: null },
-  "Bulgarian Split Squat": { weight: 30, reps: 8, seconds: null },
-  "Front Squat": { weight: 95, reps: 5, seconds: null },
-  "Spanish Squat": { weight: null, reps: null, seconds: 40 },
-  "Nordic Hamstring Curl": { weight: null, reps: 5, seconds: null },
-  "Tibialis Raises": { weight: null, reps: 15, seconds: null }
+// Between them the lifts show each answer the target can give: add weight
+// (every set at the top of the range), same weight and more reps, a longer
+// hold, and bodyweight reps.
+const repSets = (weight: number | null, reps: number[]): DemoPreviousSet[] =>
+  reps.map((count) => ({ weight, reps: count, seconds: null }));
+const DEMO_LAST_SESSION_SETS: Record<string, DemoPreviousSet[]> = {
+  "Trap Bar Deadlift or RDL": repSets(155, [5, 5, 5, 5]),
+  "Bulgarian Split Squat": repSets(30, [5, 5, 4, 4]),
+  "Front Squat": repSets(95, [5, 5, 5, 4]),
+  "Spanish Squat": [35, 35, 30].map((seconds) => ({ weight: null, reps: null, seconds })),
+  "Nordic Hamstring Curl": repSets(null, [4, 4, 3, 3]),
+  "Tibialis Raises": repSets(null, [15, 15, 15, 15])
 };
+// Her best set of each, shown before there was a target.
+const DEMO_PREVIOUS_SETS: Record<string, DemoPreviousSet> = Object.fromEntries(
+  Object.entries(DEMO_LAST_SESSION_SETS).map(([exercise, sets]) => [exercise, sets[0]])
+);
 
 function buildDemoWorkout(): DemoWorkout {
-  return { week: SEASON_WEEK, day: DEMO_WORKOUT_DAY, previousSets: { ...DEMO_PREVIOUS_SETS } };
+  return {
+    week: SEASON_WEEK,
+    day: DEMO_WORKOUT_DAY,
+    previousSets: { ...DEMO_PREVIOUS_SETS },
+    lastSessionSets: { ...DEMO_LAST_SESSION_SETS }
+  };
 }
 
 function buildSpotlight(userId: string, sessions: CompletedSession[], anchor: Date): DemoSpotlight {
   const thisMonday = mondayOf(anchor).getTime();
   const checked: Record<string, boolean> = {};
 
-  // Mark every exercise on the days Ava already trained this week.
-  const weekDays = getWorkoutDays(SEASON_WEEK);
-  sessions
-    .filter((session) => new Date(session.ended_at).getTime() >= thisMonday)
-    .forEach((session) => {
-      weekDays
-        .find((day) => day.day === session.day)
-        ?.exercises.forEach((exercise) => {
-          checked[`${SEASON_WEEK}-${session.day}-${exercise}`] = true;
-        });
-    });
+  // Mark every exercise on the days Ava already trained this week, and last
+  // week's too, so the plan knows how last week went (the coach note, P-04d).
+  const lastMonday = thisMonday - 7 * DAY_MS;
+  sessions.forEach((session) => {
+    const endedAt = new Date(session.ended_at).getTime();
+    if (endedAt < lastMonday) return;
+    const week = endedAt >= thisMonday ? SEASON_WEEK : SEASON_WEEK - 1;
+    getWorkoutDays(week)
+      .find((day) => day.day === session.day)
+      ?.exercises.forEach((exercise) => {
+        checked[`${week}-${session.day}-${exercise}`] = true;
+      });
+  });
 
   // Streak counts back from yesterday, the same way the real tracker does.
   const trainedDays = new Set(sessions.map((session) => todayISO(new Date(session.ended_at))));

@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, ChevronLeft, ChevronRight, Trophy } from "lucide-react";
+import { ArrowRight, Check, CheckCircle2, ChevronLeft, ChevronRight, Trophy } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
@@ -11,6 +11,9 @@ import { Skeleton, SkeletonRegion } from "@/components/shared/Skeleton";
 import { useDemo } from "@/context/DemoContext";
 import { getWorkoutDays, STANDARD_WARM_UP } from "@/data/workoutPlan";
 import { getExerciseNote, getExerciseTarget } from "@/lib/customProgram";
+import { formatLastTime, hasNumbers, meetsTarget, parseTargetRange, setNumbersProblem, todaysTarget } from "@/lib/doubleProgression";
+import { planIsFinished } from "@/lib/programSchedule";
+import { todayISO } from "@/lib/storage";
 import { parseTargetPercent, weightForPercent } from "@/lib/percentOfMax";
 import { useActiveWorkoutSession } from "@/hooks/useActiveWorkoutSession";
 import { useExerciseSubstitutions } from "@/hooks/useExerciseSubstitutions";
@@ -19,6 +22,7 @@ import { useTrackerContext } from "@/context/TrackerContext";
 import { useTeamExercises } from "@/hooks/useTeamExercises";
 import { useTrainingProfile } from "@/hooks/useTrainingProfile";
 import { cuesFor, measureFor, TeamExercise } from "@/lib/teamExercises";
+import { isShoulderPrehab } from "@/lib/trainingProfile";
 import { formatSetValue, isJumpExercise, parseTargetSeconds, takesWeight } from "@/lib/exerciseMeasure";
 import { fireRestAlert, primeRestAlert } from "@/lib/restAlert";
 import { resumeExerciseIndex } from "@/lib/workoutResume";
@@ -34,6 +38,8 @@ const WEIGHT_INCREMENTS = [5, 10];
 const REPS_INCREMENTS = [1, 5];
 const SECONDS_INCREMENTS = [5, 15];
 const DEFAULT_HOLD_SECONDS = 30;
+// The 20-week plan tapers from here: less work on purpose, so targets only match last time.
+const TAPER_FROM_WEEK = 17;
 
 function vibrate(pattern: number | number[]) {
   if (typeof navigator !== "undefined" && "vibrate" in navigator) {
@@ -77,6 +83,8 @@ export function WorkoutModeView({
     session,
     sets,
     previousSets,
+    lastSessionSets,
+    previousLoaded,
     estimatedMax,
     logSet,
     deleteSet,
@@ -86,7 +94,7 @@ export function WorkoutModeView({
   const demo = useDemo();
   const router = useRouter();
 
-  const [exerciseIndex, setExerciseIndex] = useState(0);
+  const [pickedIndex, setExerciseIndex] = useState(0);
   const [weight, setWeight] = useState("");
   const [reps, setReps] = useState("");
   const [seconds, setSeconds] = useState("");
@@ -112,7 +120,7 @@ export function WorkoutModeView({
   const touchedRef = useRef(false);
 
   const { resolveExercise, setSubstitution } = useExerciseSubstitutions();
-  const { teamOverride, substitutions, stats } = useTrackerContext();
+  const { teamOverride, substitutions, stats, programStartDate } = useTrackerContext();
   const { effectiveProfile: trainingProfile } = useTrainingProfile();
 
   const day = useMemo(
@@ -291,8 +299,14 @@ export function WorkoutModeView({
     );
   }
 
+  // The list can get shorter mid-workout (sore areas cleared in another tab,
+  // a coach's program arriving), so never point past its end.
+  const exerciseIndex = Math.min(pickedIndex, resolvedExercises.length - 1);
   const originalExercise = day.exercises[exerciseIndex];
   const exercise = resolvedExercises[exerciseIndex];
+  // Past week 20 the plan shows week 20 again and again. That is not a taper:
+  // targets go back to building on last time.
+  const planFinished = planIsFinished(programStartDate, todayISO());
   const exerciseSets = sets.filter((s) => s.exercise === exercise);
   const lastTime = previousSets[exercise];
   const cues = cuesFor(originalExercise, teamExercises);
@@ -306,7 +320,29 @@ export function WorkoutModeView({
   const isTimed = measureFor(exercise, teamExercises) === "time";
   // Jumps and bodyweight work log reps (or seconds) only, no weight box (N-01).
   const showWeight = takesWeight(exercise);
-  const targetSeconds = holdTarget ?? parseTargetSeconds(prescription) ?? DEFAULT_HOLD_SECONDS;
+  // "Last time → today" (P-04c): earn the reps, then the weight. A coach's "@ 75%" wins.
+  const lastSets = lastSessionSets[exercise] ?? [];
+  const todayTarget = todaysTarget({
+    lastSets,
+    prescription,
+    takesWeight: showWeight,
+    timed: isTimed,
+    jump: isJumpExercise(exercise),
+    // A lighter week, or the taper of the 20-week plan (a coach's own program has no taper).
+    deload: Boolean(trainingProfile.adjust?.deload) || (!teamOverride?.customProgram && !planFinished && session.week >= TAPER_FROM_WEEK),
+    holdWeight: isShoulderPrehab(exercise),
+    now: new Date()
+  });
+  const targetNumbers = todayTarget != null && hasNumbers(todayTarget);
+  // Earlier sets load a moment after the page: hold the box's place so the form doesn't jump.
+  const awaitingTarget =
+    !previousLoaded && !isJumpExercise(exercise) && targetPercent == null && parseTargetRange(prescription) != null;
+  const targetFilled =
+    todayTarget != null &&
+    targetNumbers &&
+    (todayTarget.weight == null || weight === String(todayTarget.weight)) &&
+    (todayTarget.seconds != null ? seconds === String(todayTarget.seconds) : reps === String(todayTarget.reps));
+  const targetSeconds = holdTarget ?? todayTarget?.seconds ?? parseTargetSeconds(prescription) ?? DEFAULT_HOLD_SECONDS;
   currentExerciseRef.current = exercise ?? null;
 
   function goToExercise(nextIndex: number) {
@@ -320,6 +356,13 @@ export function WorkoutModeView({
     setRestEndsAt(null);
     setRestOver(false);
     setShowCues(false);
+  }
+
+  function fillTarget() {
+    if (!todayTarget) return;
+    if (todayTarget.weight != null && showWeight) setWeight(String(todayTarget.weight));
+    if (todayTarget.seconds != null) setSeconds(String(todayTarget.seconds));
+    else if (todayTarget.reps != null) setReps(String(todayTarget.reps));
   }
 
   function bumpWeight(amount: number) {
@@ -337,7 +380,13 @@ export function WorkoutModeView({
     setSeconds(String(Math.max(0, current + amount)));
   }
 
-  const canLogSet = (isTimed ? seconds.trim() !== "" && Number(seconds) > 0 : reps.trim() !== "") && !isLogging;
+  // Numbers a person could really have done; a typo like 10000 would become next time's target.
+  const numbersProblem = setNumbersProblem({
+    weight: showWeight && weight.trim() !== "" ? Number(weight) : null,
+    reps: isTimed || reps.trim() === "" ? null : Number(reps),
+    seconds: isTimed && seconds.trim() !== "" ? Number(seconds) : null
+  });
+  const canLogSet = (isTimed ? seconds.trim() !== "" : reps.trim() !== "") && !numbersProblem && !isLogging;
 
   async function handleLogSet(event: FormEvent) {
     event.preventDefault();
@@ -468,7 +517,35 @@ export function WorkoutModeView({
         )}
         {adaptNote && <p className="exercise-adapt-note">{adaptNote}</p>}
         {coachNote && <p className="exercise-coach-note">Coach: {coachNote}</p>}
-        {lastTime && <p className="muted last-time">Last time: {formatSetValue(lastTime)}</p>}
+        {todayTarget ? (
+          <div className="today-target" role="group" aria-label="Last time and today's target">
+            <div className="today-target-row">
+              <div className="today-target-cell">
+                <span className="micro">Last time</span>
+                <span className="today-target-last">{formatLastTime(lastSets, formatSetValue)}</span>
+              </div>
+              {targetNumbers && (
+                <>
+                  <ArrowRight size={18} aria-hidden="true" className="today-target-arrow" />
+                  <div className="today-target-cell">
+                    <span className="micro micro-gold">Today</span>
+                    <strong className="today-target-now">{formatSetValue(todayTarget)}</strong>
+                  </div>
+                </>
+              )}
+            </div>
+            <p className="today-target-reason">{todayTarget.reason}</p>
+            {targetNumbers && !targetFilled && (
+              <button type="button" className="ghost today-target-use" onClick={fillTarget}>
+                Use {formatSetValue(todayTarget)}
+              </button>
+            )}
+          </div>
+        ) : awaitingTarget ? (
+          <div className="today-target today-target-loading" aria-hidden="true" />
+        ) : (
+          lastTime && <p className="muted last-time">Last time: {formatSetValue(lastTime)}</p>
+        )}
         {/* N-01: jumps log reps here; a measured height or touch goes on the jump tracker (G-04). */}
         {!demo && !onSaveToAccount && isJumpExercise(exercise) && (
           <p className="muted">
@@ -514,6 +591,11 @@ export function WorkoutModeView({
               <div className={`logged-set${prSetIds[set.id] ? " logged-set-pr" : ""}`} key={set.id}>
                 <span>
                   Set {set.set_number}: {formatSetValue(set)}
+                  {todayTarget && meetsTarget(set, todayTarget) && (
+                    <span className="target-hit">
+                      <Check size={12} aria-hidden="true" /> Target
+                    </span>
+                  )}
                   {prSetIds[set.id] && (
                     <span className="pr-badge">
                       <Trophy size={12} /> New PR
@@ -631,6 +713,11 @@ export function WorkoutModeView({
               </div>
             </div>
             )}
+            {numbersProblem ? (
+              <p className="micro set-numbers-problem" role="alert">
+                {numbersProblem}
+              </p>
+            ) : null}
             <button type="submit" disabled={!canLogSet}>
               <CheckCircle2 size={16} /> {isLogging ? "Saving…" : "Log Set"}
             </button>

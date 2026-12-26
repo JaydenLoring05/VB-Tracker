@@ -5,8 +5,7 @@ import {
   countMissedAssignedDays,
   mondayOf,
   programWeekOn,
-  startDateForWeek
-} from "@/lib/programSchedule";
+  startDateForWeek, planIsFinished } from "@/lib/programSchedule";
 
 // 2026-10-05 is a Monday.
 describe("mondayOf", () => {
@@ -121,5 +120,16 @@ describe("countMissedAssignedDays", () => {
 
   it("handles nothing assigned", () => {
     expect(countMissedAssignedDays([], [{ week: 1, day: "Monday" }])).toEqual({ assigned: 0, missed: 0 });
+  });
+});
+
+describe("planIsFinished", () => {
+  it("is true only after week 20 of a dated plan", () => {
+    expect(planIsFinished(null, "2026-12-25")).toBe(false);
+    expect(planIsFinished("2026-12-21", "2026-12-25")).toBe(false); // week 1
+    expect(planIsFinished("2026-08-10", "2026-12-25")).toBe(false); // week 20
+    expect(planIsFinished("2026-08-03", "2026-12-25")).toBe(true); // week 21
+    expect(planIsFinished("2025-10-27", "2026-12-25")).toBe(true); // week 61
+    expect(planIsFinished("2027-01-04", "2026-12-25")).toBe(false); // not started
   });
 });

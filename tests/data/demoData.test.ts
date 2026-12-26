@@ -238,9 +238,11 @@ describe("buildDemoData workouts, PRs, calendar", () => {
     expect(data.spotlight.week).toBeLessThanOrEqual(20);
     expect(data.spotlight.workoutStreak).toBeGreaterThanOrEqual(0);
     for (const [key, value] of Object.entries(data.spotlight.checked)) {
-      expect(key).toContain(`${data.spotlight.week}-`);
+      // This week and last week (the coach note looks at how last week went).
+      expect(key).toMatch(new RegExp(`^(${data.spotlight.week}|${data.spotlight.week - 1})-`));
       expect(value).toBe(true);
     }
+    expect(Object.keys(data.spotlight.checked).some((key) => key.startsWith(`${data.spotlight.week - 1}-`))).toBe(true);
   });
 });
 
@@ -297,6 +299,14 @@ describe("buildDemoData workout", () => {
       expect(previous, exercise).toBeDefined();
       if (getExerciseMeasure(exercise) === "time") expect(previous.seconds, exercise).toBeGreaterThan(0);
       else expect(previous.reps, exercise).toBeGreaterThan(0);
+    }
+  });
+
+  it("has every set of her last workout for each exercise, so each one shows a target", () => {
+    for (const exercise of day?.exercises ?? []) {
+      const sets = data.workout.lastSessionSets[exercise];
+      expect(sets?.length, exercise).toBeGreaterThanOrEqual(3);
+      expect(sets[0], exercise).toEqual(data.workout.previousSets[exercise]);
     }
   });
 });

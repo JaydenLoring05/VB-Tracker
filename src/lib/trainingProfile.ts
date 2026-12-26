@@ -382,6 +382,11 @@ const SHOULDER_PREHAB = new Set([
   "Wall Slides",
   "Rear Delt Fly"
 ]);
+/** Rotator cuff and shoulder blade work: small muscles, small weights. */
+export function isShoulderPrehab(exercise: string): boolean {
+  return SHOULDER_PREHAB.has(exercise);
+}
+
 const GAME_DAY = ["Full-Body Mobility Flow", "Light Stretching", "Foam Roll"];
 
 const DAY_CONTEXT_NOTE: Record<DayContext, string> = {

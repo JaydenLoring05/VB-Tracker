@@ -8,13 +8,18 @@ import { useTrainingProfile } from "@/hooks/useTrainingProfile";
 import { useExerciseSubstitutions } from "@/hooks/useExerciseSubstitutions";
 import { activeSecondsAfterWindow, buildActiveTimeFlushRequest } from "@/lib/activeTimeFlush";
 import { requestNotionSync } from "@/lib/notionSyncTrigger";
+import { lastSessionSetsByExercise } from "@/lib/doubleProgression";
+import { newId } from "@/lib/tryWorkoutStorage";
 import { estimatedMaxByExercise } from "@/lib/percentOfMax";
 import { bestMarksByExercise, detectPersonalRecord, personalRecordEntry } from "@/lib/personalRecord";
 import { resolveWorkoutDays } from "@/lib/programResolution";
 import { createClient } from "@/lib/supabase/client";
 import { WorkoutSession, WorkoutSet } from "@/types";
 
-export type PreviousSet = { weight: number | null; reps: number | null; seconds: number | null };
+/** Postgres unique violation: the row with this id is already there. */
+const DUPLICATE_KEY = "23505";
+
+export type PreviousSet = { weight: number | null; reps: number | null; seconds: number | null; created_at?: string | null };
 
 export function useActiveWorkoutSession(sessionId: string) {
   const { userId, setExerciseChecked, addPR, reportSyncError, teamOverride, substitutions } = useTrackerContext();
@@ -29,6 +34,10 @@ export function useActiveWorkoutSession(sessionId: string) {
   const [loadError, setLoadError] = useState(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [previousSets, setPreviousSets] = useState<Record<string, PreviousSet>>({});
+  // Every set of each exercise from the last workout it was in, for today's target (P-04c).
+  const [lastSessionSets, setLastSessionSets] = useState<Record<string, PreviousSet[]>>({});
+  // False until the earlier sets have arrived (or failed to), so the screen can hold their place.
+  const [previousLoaded, setPreviousLoaded] = useState(false);
   const [maxWeightByExercise, setMaxWeightByExercise] = useState<Record<string, number>>({});
   const [maxSecondsByExercise, setMaxSecondsByExercise] = useState<Record<string, number>>({});
   // Best estimated one-rep max per exercise from earlier workouts, for "@ 75%" targets.
@@ -130,7 +139,9 @@ export function useActiveWorkoutSession(sessionId: string) {
       .neq("session_id", sessionId)
       .order("created_at", { ascending: false })
       .then(({ data, error }) => {
-        if (cancelled || error || !data) return;
+        if (cancelled) return;
+        setPreviousLoaded(true);
+        if (error || !data) return;
 
         const rows = data as WorkoutSet[];
         const lastSeen: Record<string, PreviousSet> = {};
@@ -142,6 +153,14 @@ export function useActiveWorkoutSession(sessionId: string) {
         const { maxWeight, maxSeconds } = bestMarksByExercise(rows);
 
         setPreviousSets(lastSeen);
+        setLastSessionSets(
+          Object.fromEntries(
+            Object.entries(lastSessionSetsByExercise(rows)).map(([exercise, sets]) => [
+              exercise,
+              sets.map((set) => ({ weight: set.weight, reps: set.reps, seconds: set.seconds ?? null, created_at: set.created_at }))
+            ])
+          )
+        );
         setMaxWeightByExercise(maxWeight);
         setMaxSecondsByExercise(maxSeconds);
         setEstimatedMax(estimatedMaxByExercise(rows));
@@ -245,7 +264,15 @@ export function useActiveWorkoutSession(sessionId: string) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session?.id, session?.ended_at]);
 
-  async function logSet(exercise: string, weight: number | null, reps: number | null, seconds: number | null = null) {
+  // The id is made here and reused by Retry, so a set that reached the
+  // server while its answer was lost is not saved a second time.
+  async function logSet(
+    exercise: string,
+    weight: number | null,
+    reps: number | null,
+    seconds: number | null = null,
+    id: string = newId()
+  ) {
     const setNumber = sets.filter((s) => s.exercise === exercise).length + 1;
     const prKind = detectPersonalRecord({
       weight,
@@ -258,6 +285,7 @@ export function useActiveWorkoutSession(sessionId: string) {
     const { data, error } = await supabase
       .from("workout_sets")
       .insert({
+        id,
         session_id: sessionId,
         user_id: userId,
         exercise,
@@ -271,16 +299,23 @@ export function useActiveWorkoutSession(sessionId: string) {
       .select()
       .single();
 
-    if (error) {
+    let saved = data as WorkoutSet | null;
+    if (error && error.code === DUPLICATE_KEY) {
+      // The first try did save. Read it back instead of saving it again.
+      const existing = await supabase.from("workout_sets").select("*").eq("id", id).maybeSingle();
+      saved = (existing.data as WorkoutSet | null) ?? null;
+    }
+    if (!saved) {
       console.error("Failed to log set", error);
       reportSyncError("That set didn't save. Check your connection and log it again.", () =>
-        logSet(exercise, weight, reps, seconds)
+        logSet(exercise, weight, reps, seconds, id)
       );
       return null;
     }
 
-    const newSet = data as WorkoutSet;
-    setSets((current) => [...current, newSet]);
+    const newSet = saved;
+    if (sets.some((s) => s.id === newSet.id)) return { set: newSet, isNewPR };
+    setSets((current) => (current.some((s) => s.id === newSet.id) ? current : [...current, newSet]));
 
     if (prKind === "weight" && weight != null) {
       setMaxWeightByExercise((current) => ({ ...current, [exercise]: weight }));
@@ -390,6 +425,8 @@ export function useActiveWorkoutSession(sessionId: string) {
     session,
     sets,
     previousSets,
+    lastSessionSets,
+    previousLoaded,
     estimatedMax,
     logSet,
     deleteSet,
