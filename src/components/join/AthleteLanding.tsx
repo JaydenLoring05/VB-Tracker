@@ -28,7 +28,7 @@ import {
   PLAN_OPTIONS
 } from "@/lib/billing";
 import { CONTACT_EMAIL } from "@/lib/contact";
-import { PAID_PRICE, PILOT_DAYS, PILOT_ROSTER_LIMIT } from "@/lib/pilot";
+import { LARGE_TEAM_PRICE_LABEL, PAID_PRICE, PILOT_DAYS, PILOT_ROSTER_LIMIT } from "@/lib/pilot";
 
 /**
  * The athlete landing page (P-01), shown at / and /join. Section order and
@@ -337,7 +337,10 @@ export function AthleteLanding() {
                   <span className="muted">/month</span>
                 </p>
                 <p className="join-price-trial">Up to {PILOT_ROSTER_LIMIT} athletes, free for {PILOT_DAYS} days</p>
-                <p className="muted">The full plan for every athlete, plus a coach dashboard.</p>
+                <p className="muted">
+                  The full plan for every athlete, plus a coach dashboard. Over {PILOT_ROSTER_LIMIT} athletes is{" "}
+                  {LARGE_TEAM_PRICE_LABEL}.
+                </p>
                 <Link href="/pilot" className="btn ghost">
                   Start a team pilot
                 </Link>

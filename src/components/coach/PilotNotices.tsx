@@ -4,13 +4,13 @@ import { X } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import {
-  PAID_PRICE_LABEL,
+  LARGE_TEAM_PRICE_LABEL,
   PILOT_ROSTER_LIMIT,
   formatPilotEnd,
-  paymentLink,
   pilotBanner,
   pilotDismissKey,
-  rosterOverPilotLimit
+  rosterOverPilotLimit,
+  teamOffer
 } from "@/lib/pilot";
 import { Team } from "@/types";
 
@@ -24,7 +24,7 @@ function wasDismissed(key: string) {
 
 /**
  * Coach-only pilot notices: from day 25 of the pilot, a dismissible banner
- * with the end date and (if NEXT_PUBLIC_PAYMENT_LINK is set) a "Continue for
+ * with the end date and (if the payment link for its size is set) a "Continue for
  * $49/month" button; and a soft warning, never a block, once the roster passes
  * the pilot's 16 athletes. Paid teams and the demo (a paid team) see nothing.
  */
@@ -39,7 +39,10 @@ export function PilotNotices({ team, athleteCount }: { team: Team; athleteCount:
     setDismissed(next ? wasDismissed(pilotDismissKey(team.id, next.ended)) : true);
   }, [team]);
 
-  const link = paymentLink(process.env.NEXT_PUBLIC_PAYMENT_LINK);
+  const { priceLabel, link } = teamOffer(athleteCount, {
+    standard: process.env.NEXT_PUBLIC_PAYMENT_LINK,
+    large: process.env.NEXT_PUBLIC_LARGE_TEAM_PAYMENT_LINK
+  });
   const overLimit = rosterOverPilotLimit(athleteCount, team.plan_tier);
 
   function dismiss() {
@@ -73,7 +76,7 @@ export function PilotNotices({ team, athleteCount }: { team: Team; athleteCount:
           <div className="pilot-banner-actions">
             {link && (
               <a href={link} target="_blank" rel="noopener noreferrer" className="button-link">
-                Continue for {PAID_PRICE_LABEL}
+                Continue for {priceLabel}
               </a>
             )}
             <button type="button" className="ghost pilot-dismiss" onClick={dismiss} aria-label="Dismiss pilot notice">
@@ -86,7 +89,7 @@ export function PilotNotices({ team, athleteCount }: { team: Team; athleteCount:
       {overLimit && (
         <p className="pilot-roster-warning" role="note">
           Your roster has {athleteCount} athletes. The pilot covers up to {PILOT_ROSTER_LIMIT}. Everyone can keep using
-          NextRep; we&apos;ll reach out about the right plan.
+          NextRep. After the pilot, a team this size is {LARGE_TEAM_PRICE_LABEL}.
         </p>
       )}
     </div>

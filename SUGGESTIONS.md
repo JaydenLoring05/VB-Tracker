@@ -41,6 +41,7 @@ Rules for automated runs:
 | P-05a | Test day: log broad jump, sprint and pro-agility next to vertical and approach (needs SQL) | new | me | M |
 | P-05b | Max Day: a test day for estimated maxes on the main lifts | new | me | M |
 | P-05c | Retest prompts every 4 weeks, and self-reported vs coach-verified results (needs SQL) | new | me | M |
+| P-10 | Teams over 16 athletes pay $79/month, with their own payment link | building | me | S |
 | F-42 | A true no-equipment version of the youth and beginner plans (bodyweight and bands only) | new | your idea | M |
 | F-43 | Plan days that fit 20-40 minutes, or keep the "20-60 minutes" copy on /join | new | your idea | M |
 | F-04 | Per-athlete overview page for coaches | new | me | M |

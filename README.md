@@ -92,6 +92,7 @@ stays off until its variables are set.
 | `NEXT_PUBLIC_ANALYTICS_ENABLED` | `true` turns on Vercel Analytics page views (also enable Analytics for the project in the Vercel dashboard). Cookieless; URLs are sent without query strings, invite codes or record IDs. |
 | `NEXT_PUBLIC_NOTION_SYNC_ENABLED` | Founder-only Notion sync switch (`true` or `false`). Defaults to on only when all three `NOTION_*` variables are set; read at build time, so redeploy after changing it. |
 | `NEXT_PUBLIC_PAYMENT_LINK` | Optional `https://` payment link (for example a Stripe Payment Link for $49/month). From day 25 of a team's pilot, the coach's banner shows a "Continue for $49/month" button that opens it. Without it, the banner shows with no button. See [docs/BILLING.md](docs/BILLING.md) for moving a team to paid. |
+| `NEXT_PUBLIC_LARGE_TEAM_PAYMENT_LINK` | The same for teams over 16 athletes, at $79/month. Without it, those coaches see no button; they are never sent to the $49 link. |
 
 The Notion sync only runs when all three `NOTION_*` variables are set. It is a founder feature: the app only asks for a sync when `NEXT_PUBLIC_NOTION_SYNC_ENABLED` is `true`. If you don't set that flag, it turns on by itself when all three `NOTION_*` variables are present at build time, and stays off otherwise; set it to `false` to turn the sync off without removing the Notion variables.
 
