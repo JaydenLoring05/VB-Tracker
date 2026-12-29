@@ -32,6 +32,7 @@ Rules for automated runs:
 | ID | Item | Status | Source | Size |
 | --- | --- | --- | --- | --- |
 | B-20 | Visitors can do workout 1 before signing up, then make a free account to save it | building | me | M |
+| P-11 | Email us when a coach applies for the pilot on /pilot | building | me | S |
 | P-04 | Season- and practice-adaptive plan: season phases, practice intensity, match-day rules, double progression with "last time → today's target", weekly coach note | planned | me | L |
 | P-05 | Test days: jump, broad jump, sprint, pro-agility and Max Day, retest prompts, self-reported vs coach-verified | planned | me | L |
 | P-04a | Season phase changes the plan: off-season, preseason and in-season volume and intensity (uses P-03's saved phase) | new | me | M |
@@ -149,6 +150,14 @@ Rules for automated runs:
   free workout. A workout nobody saves is forgotten after 7 days. To count
   people who trained first: `workout_sessions.started_at` earlier than the
   account's `created_at`.
+
+- **P-11. Email us when a coach applies.** Jayden said yes on 2026-12-29.
+  /pilot saves each application to `pilot_applications`, but nothing told
+  anyone it was there. After a save, `/api/pilot` emails `CONTACT_EMAIL`
+  the coach's answers. It uses the same Resend settings as the daily coach
+  summary (`RESEND_API_KEY`, `DAILY_SUMMARY_FROM`) and sends nothing
+  without them. A failed email never shows the coach an error, and a
+  second application from the same address sends no email.
 
 ### Bugs
 

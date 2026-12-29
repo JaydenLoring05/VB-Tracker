@@ -41,7 +41,8 @@ Tests live under `tests/`, mirroring `src/`.
 | Area | Test file | Notes |
 | --- | --- | --- |
 | Pilot form validation | `tests/lib/pilotApplication.test.ts` | Field rules, normalization, control characters |
-| `POST /api/pilot` | `tests/api/pilotRoute.test.ts` | Valid input, bad email, honeypot, oversize body, cross-origin, duplicate email, missing table, DB flood guard, per-IP rate limit |
+| Pilot alert email | `tests/lib/pilotAlert.test.ts` | Every answer in the email, readable labels, HTML escaped |
+| `POST /api/pilot` | `tests/api/pilotRoute.test.ts` | Valid input, bad email, honeypot, oversize body, cross-origin, duplicate email, missing table, DB flood guard, per-IP rate limit, alert email (sent once per stored application, off without keys, failures hidden from the coach) |
 | Team setup checklist | `tests/lib/teamSetup.test.ts` | `computeSetupProgress` combinations, share messages |
 | Attention Center | `tests/lib/attentionCenter.test.ts` | Pain streaks, readiness drop, missed assigned days (and the session-count fallback), PRs, ranking |
 | Readiness scoring | `tests/lib/recovery.test.ts` | Score weights, status thresholds, severe-pain guardrail, recommendations |

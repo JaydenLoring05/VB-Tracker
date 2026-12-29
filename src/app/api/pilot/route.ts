@@ -1,7 +1,10 @@
 import { createClient } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 
-import { validatePilotApplication } from "@/lib/pilotApplication";
+import { CONTACT_EMAIL } from "@/lib/contact";
+import { sendSummaryEmail } from "@/lib/dailySummary";
+import { buildPilotAlertEmail } from "@/lib/pilotAlert";
+import { validatePilotApplication, type PilotApplication } from "@/lib/pilotApplication";
 
 // Public write endpoint for /pilot. It inserts with the normal anon key; the
 // pilot_applications RLS policy only allows INSERT, so this route can never
@@ -11,6 +14,9 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const MAX_BODY_BYTES = 8 * 1024;
+
+// How long a coach waits on the alert email before we answer without it.
+const ALERT_TIMEOUT_MS = 4000;
 
 // Best-effort per-IP limiter. Serverless instances do not share memory, so this
 // only slows down a single noisy client; the unique email index and the
@@ -51,6 +57,25 @@ function sameOrigin(request: NextRequest): boolean {
 
 function json(body: Record<string, unknown>, status = 200, headers?: HeadersInit) {
   return NextResponse.json(body, { status, headers: { "Cache-Control": "no-store", ...headers } });
+}
+
+// Tells us a coach applied. The application is already stored, so a missing
+// email setup or a failed send is logged (without the coach's details) and
+// never changes what the coach sees.
+async function sendPilotAlert(application: PilotApplication): Promise<void> {
+  const resendApiKey = process.env.RESEND_API_KEY?.trim();
+  const from = process.env.DAILY_SUMMARY_FROM?.trim();
+  if (!resendApiKey || !from) {
+    console.warn("pilot application stored, alert email not set up");
+    return;
+  }
+
+  const sent = await sendSummaryEmail(
+    (input, init) => fetch(input, { ...init, signal: AbortSignal.timeout(ALERT_TIMEOUT_MS) }),
+    { resendApiKey, from, cronSecret: "", timeZone: "UTC" },
+    { to: CONTACT_EMAIL, ...buildPilotAlertEmail(application) }
+  );
+  if (!sent) console.error("pilot application stored, alert email failed");
 }
 
 export async function POST(request: NextRequest) {
@@ -99,7 +124,10 @@ export async function POST(request: NextRequest) {
     notes: application.notes || null
   });
 
-  if (!error) return json({ ok: true });
+  if (!error) {
+    await sendPilotAlert(application);
+    return json({ ok: true });
+  }
 
   // Same email applied before: report success so the endpoint does not reveal
   // which addresses already exist.
