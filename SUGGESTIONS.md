@@ -32,7 +32,6 @@ Rules for automated runs:
 | ID | Item | Status | Source | Size |
 | --- | --- | --- | --- | --- |
 | B-20 | Visitors can do workout 1 before signing up, then make a free account to save it | building | me | M |
-| P-11 | Email us when a coach applies for the pilot on /pilot | building | me | S |
 | P-04 | Season- and practice-adaptive plan: season phases, practice intensity, match-day rules, double progression with "last time → today's target", weekly coach note | planned | me | L |
 | P-05 | Test days: jump, broad jump, sprint, pro-agility and Max Day, retest prompts, self-reported vs coach-verified | planned | me | L |
 | P-04a | Season phase changes the plan: off-season, preseason and in-season volume and intensity (uses P-03's saved phase) | new | me | M |
@@ -427,7 +426,7 @@ Rules for automated runs:
   coach who sets up before the season loses pilot days before any athlete
   trains. Starting the clock at the team's first finished athlete workout
   (falling back to `created_at` when there is none) gives every pilot a fair
-  30 days of real use before the "Continue for $29/month" banner. Keep the
+  30 days of real use before the "Continue for $49/month" banner. Keep the
   same date in the Notion Teams table's Pilot start.
 
 ### Athlete experience
@@ -608,6 +607,7 @@ before this file became the backlog; `bug` rows are PRs titled `fix:`.
 
 | Item | Source | PR |
 | --- | --- | --- |
+| Email us when a coach applies for the pilot on /pilot (P-11) | me | #170 |
 | New athletes get a workout on day one: workout 1 on a rest day, and "Start workout 1" at the end of setup (B-19) | me | #166 |
 | The sign-up form says starting is free with no card (B-18) | bug | #164 |
 | The workout summary opens at the top of the page on phones (B-17) | bug | #162 |
