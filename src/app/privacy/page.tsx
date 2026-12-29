@@ -130,9 +130,9 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>Service providers.</strong> NextRep runs on Supabase (database and sign-in),
-            Vercel (hosting) and Resend (sends our account emails, like a password reset). If you pay
-            for a plan, Stripe handles the payment, and we never see or store your card number. They
-            process data on our behalf to keep the service running. If we
+            Vercel (hosting) and Resend (sends our account emails, like a password reset, and the email
+            that tells us a coach applied for the pilot). If you pay for a plan, Stripe handles the
+            payment, and we never see or store your card number. They process data on our behalf to keep the service running. If we
             turn them on, we also use Sentry to see app crashes and errors (error details only, with
             check-in and health values removed before they&apos;re sent) and Vercel Analytics to count
             page views (cookieless, without query strings, invite codes or record IDs).

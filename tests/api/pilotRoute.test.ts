@@ -1,6 +1,8 @@
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { CONTACT_EMAIL } from "@/lib/contact";
+
 // The route must never reach a real Supabase project: replace the client.
 const insert = vi.fn();
 const from = vi.fn(() => ({ insert }));
@@ -21,6 +23,8 @@ const application = {
   trackingMethod: "spreadsheets",
   notes: "We start in August."
 };
+
+const sendEmail = vi.fn<typeof fetch>();
 
 let ipCounter = 0;
 const nextIp = () => `203.0.113.${++ipCounter}`;
@@ -51,12 +55,19 @@ async function loadRoute() {
 beforeEach(() => {
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://placeholder.supabase.co");
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "placeholder");
+  vi.stubEnv("RESEND_API_KEY", "");
+  vi.stubEnv("DAILY_SUMMARY_FROM", "");
+  sendEmail.mockReset();
+  sendEmail.mockResolvedValue(new Response("{}", { status: 200 }));
+  vi.stubGlobal("fetch", sendEmail);
   insert.mockResolvedValue({ error: null });
+  vi.spyOn(console, "warn").mockImplementation(() => undefined);
   vi.spyOn(console, "error").mockImplementation(() => undefined);
 });
 
 afterEach(() => {
   vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
   vi.useRealTimers();
 });
 
@@ -217,6 +228,78 @@ describe("POST /api/pilot", () => {
 
     expect(response.status).toBe(503);
     expect(createClient).not.toHaveBeenCalled();
+  });
+
+  describe("alert email", () => {
+    beforeEach(() => {
+      vi.stubEnv("RESEND_API_KEY", "test-key");
+      vi.stubEnv("DAILY_SUMMARY_FROM", "NextRep <summary@nextrep.test>");
+    });
+
+    it("emails us once when an application is stored", async () => {
+      const POST = await loadRoute();
+      const response = await POST(post(application));
+
+      expect(await response.json()).toEqual({ ok: true });
+      expect(sendEmail).toHaveBeenCalledTimes(1);
+      const [url, init] = sendEmail.mock.calls[0];
+      expect(url).toBe("https://api.resend.com/emails");
+      const message = JSON.parse(String(init?.body));
+      expect(message.to).toEqual([CONTACT_EMAIL]);
+      expect(message.from).toBe("NextRep <summary@nextrep.test>");
+      expect(message.subject).toContain("Varsity Girls");
+      expect(message.text).toContain("coach@example.com");
+    });
+
+    it("sends nothing when either email setting is missing", async () => {
+      for (const name of ["RESEND_API_KEY", "DAILY_SUMMARY_FROM"]) {
+        vi.stubEnv("RESEND_API_KEY", "test-key");
+        vi.stubEnv("DAILY_SUMMARY_FROM", "NextRep <summary@nextrep.test>");
+        vi.stubEnv(name, " ");
+        const POST = await loadRoute();
+        expect((await POST(post(application))).status, name).toBe(200);
+      }
+      expect(sendEmail).not.toHaveBeenCalled();
+    });
+
+    it("still tells the coach it worked when the email fails, and logs no details", async () => {
+      const failures = [
+        () => Promise.resolve(new Response("no", { status: 500 })),
+        () => Promise.reject(new Error("network down"))
+      ];
+      for (const failure of failures) {
+        sendEmail.mockImplementationOnce(failure);
+        const POST = await loadRoute();
+        const response = await POST(post(application));
+        expect(response.status).toBe(200);
+        expect(await response.json()).toEqual({ ok: true });
+      }
+      const logged = JSON.stringify(vi.mocked(console.error).mock.calls);
+      expect(logged).toContain("alert email failed");
+      expect(logged).not.toContain("coach@example.com");
+    });
+
+    it("gives up on a slow email instead of leaving the coach waiting", async () => {
+      const timeout = vi.spyOn(AbortSignal, "timeout").mockReturnValue(AbortSignal.abort());
+      sendEmail.mockImplementationOnce((_url, init) =>
+        init?.signal?.aborted ? Promise.reject(init.signal.reason) : new Promise(() => undefined)
+      );
+      const POST = await loadRoute();
+      expect((await POST(post(application))).status).toBe(200);
+      expect(timeout).toHaveBeenCalledWith(4000);
+      timeout.mockRestore();
+    });
+
+    it("sends nothing for a duplicate, a failed save, a bad form or a bot", async () => {
+      const POST = await loadRoute();
+      insert.mockResolvedValueOnce({ error: { code: "23505", message: "duplicate key" } });
+      await POST(post(application));
+      insert.mockResolvedValueOnce({ error: { code: "42501", message: "denied" } });
+      await POST(post(application));
+      await POST(post({ ...application, email: "bad" }));
+      await POST(post({ ...application, website: "http://spam.example" }));
+      expect(sendEmail).not.toHaveBeenCalled();
+    });
   });
 
   describe("per-IP rate limit", () => {
