@@ -31,7 +31,7 @@ Rules for automated runs:
 
 | ID | Item | Status | Source | Size |
 | --- | --- | --- | --- | --- |
-| B-20 | Visitors can do workout 1 before signing up, then make a free account to save it | building | me | M |
+| B-21 | On /try, a floating button bar covers the first exercise on phones | building | bug | S |
 | P-11 | Email us when a coach applies for the pilot on /pilot | building | me | S |
 | P-04 | Season- and practice-adaptive plan: season phases, practice intensity, match-day rules, double progression with "last time → today's target", weekly coach note | planned | me | L |
 | P-05 | Test days: jump, broad jump, sprint, pro-agility and Max Day, retest prompts, self-reported vs coach-verified | planned | me | L |
@@ -161,6 +161,12 @@ Rules for automated runs:
 
 ### Bugs
 
+- **B-21. The first exercise is hidden on /try.** On a phone, right after
+  "Start workout 1", the Previous / Next / Finish Workout bar sat over the
+  exercise name, its target and part of the set form. Workout Mode pins
+  that bar above the app's tab bar, and /try has no tab bar. On /try the
+  buttons now come after the exercise, and the exercise and Log Set fit on
+  the first screen. Found by walking /try at 390x664, not from user data.
 - **B-19. Nothing to do on day one.** The first sign-up from the Instagram
   ad joined on Thursday 2026-12-24. Volleyball starting programs train
   Monday, Wednesday and Friday, so Today said "Rest", /workout said "Nothing
@@ -608,6 +614,7 @@ before this file became the backlog; `bug` rows are PRs titled `fix:`.
 
 | Item | Source | PR |
 | --- | --- | --- |
+| Visitors can do workout 1 before signing up, then make a free account to save it (B-20) | me | #167 |
 | New athletes get a workout on day one: workout 1 on a rest day, and "Start workout 1" at the end of setup (B-19) | me | #166 |
 | The sign-up form says starting is free with no card (B-18) | bug | #164 |
 | The workout summary opens at the top of the page on phones (B-17) | bug | #162 |

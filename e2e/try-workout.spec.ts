@@ -29,6 +29,19 @@ test("a visitor does workout 1, then is asked for an account to keep it", async 
   await page.getByRole("button", { name: "Start workout 1" }).click();
   await expect(page.locator("form").getByRole("alert")).toBeVisible();
   await answerQuestions(page);
+
+  // The first screen shows what to do and where to log it, with nothing on top (B-21).
+  const firstExercise = page.locator(".workout-mode-shell h3").first();
+  const logButton = page.getByRole("button", { name: /Log Set/ });
+  for (const item of [firstExercise, page.getByText(/^Target:/), logButton]) {
+    await expect(item).toBeInViewport({ ratio: 1 });
+    expect(
+      await item.evaluate((element) => {
+        const box = element.getBoundingClientRect();
+        return element.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+      })
+    ).toBe(true);
+  }
   await logSet(page);
 
   // A refresh loses nothing.
