@@ -17,11 +17,11 @@ export function WorkoutGrid() {
       <TrainingProfileCard adaptedCount={countAdaptations(workoutDays)} />
 
       <h2>
-        Weekly Workouts
+        This week
       </h2>
 
       <p className="muted">
-        Click an exercise name to jump to its cues. Log weight, reps, pain, speed, or notes under each movement.
+        Tap a day to see it.
       </p>
 
       <div className="workout-grid">

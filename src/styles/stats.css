@@ -529,3 +529,21 @@
   background: color-mix(in oklch, var(--gold) 14%, transparent);
   color: var(--gold);
 }
+
+.stats-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-5);
+}
+
+.stats-more > summary {
+  min-height: 44px;
+  display: list-item;
+  align-content: center;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.stats-more[open] > summary {
+  margin-bottom: var(--sp-4);
+}

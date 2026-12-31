@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { LogoutButton } from "@/components/auth/LogoutButton";
 
 export function Topbar({
@@ -22,7 +24,9 @@ export function Topbar({
       </div>
 
       <div className="topbar-user">
-        <div className="avatar">{initial}</div>
+        <Link href="/settings" className="avatar" aria-label="Settings">
+          {initial}
+        </Link>
         <LogoutButton />
       </div>
     </header>

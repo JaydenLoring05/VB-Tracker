@@ -86,14 +86,6 @@ const ADAPTS = [
   }
 ];
 
-const RESULTS = [
-  { icon: MoveUp, title: "Vertical", body: "Log your standing and approach jump and see the chart climb.", soon: false },
-  { icon: Dumbbell, title: "Strength", body: "Every set is saved, and a new best on any lift is flagged as a PR.", soon: false },
-  { icon: Flame, title: "Consistency", body: "Streaks, weekly completion, levels and badges for showing up.", soon: false },
-  { icon: Trophy, title: "PRs", body: "A celebration when you beat a best, and a card to share it.", soon: false },
-  { icon: BarChart3, title: "Speed & agility", body: "10-yard sprint and pro-agility test days.", soon: true }
-];
-
 const PLAN_POINTS = [
   "A volleyball program for your position, level and age",
   "Workout Mode with cues, demos and a rest timer",
@@ -102,10 +94,6 @@ const PLAN_POINTS = [
   "Streaks, levels, badges and a weekly challenge",
   "Cancel anytime"
 ];
-
-function ComingSoon() {
-  return <span className="landing-soon">Coming soon</span>;
-}
 
 export function AthleteLanding() {
   return (
@@ -121,7 +109,7 @@ export function AthleteLanding() {
             </Link>
             <Link href="/login">Log in</Link>
             <Link href={SIGN_UP} className="btn">
-              Start free trial
+              Sign up free
             </Link>
           </nav>
         </div>
@@ -141,15 +129,12 @@ export function AthleteLanding() {
               <Link href="/try" className="btn btn-lg">
                 Start workout 1 now <ArrowRight size={18} aria-hidden="true" />
               </Link>
-              <Link href={SIGN_UP} className="btn ghost btn-lg">
-                {TRIAL_CTA}
+              <Link href="/demo?view=athlete" className="btn ghost btn-lg">
+                See the app
               </Link>
             </div>
             <p className="muted join-hero-note">
-              No account needed for workout 1. Or <Link href="/demo?view=athlete">see the app</Link> first.
-            </p>
-            <p className="muted join-hero-note">
-              One workout a week is free, no card. Your full week is {PLAN_OPTIONS.monthly.priceLabel} after the trial
+              No account needed for workout 1. One workout a week is free, no card. Your full week is {PLAN_OPTIONS.monthly.priceLabel} after the trial
               {ANNUAL_PLAN_ON && `, or save ${ANNUAL_SAVE_PERCENT}% yearly`}. Cancel anytime.
             </p>
           </div>
@@ -177,7 +162,7 @@ export function AthleteLanding() {
             <h2 id="land-program" className="landing-section-title">
               Your training. Your goals. Your program.
             </h2>
-            <ul className="join-cards join-cards-4">
+            <ul className="join-cards join-cards-4 join-cards-compact">
               {FOCUS_CARDS.map(({ icon: Icon, title, body }) => (
                 <li className="panel join-card" key={title}>
                   <Icon size={22} className="join-card-icon" aria-hidden="true" />
@@ -208,37 +193,10 @@ export function AthleteLanding() {
                 </li>
               ))}
             </ul>
-            <p className="muted join-soon-line">
-              <ComingSoon /> Season phases (off-season, preseason, in-season, club) and practice intensity, so a hard
-              practice week trims your lifting automatically.
-            </p>
           </div>
         </section>
 
-        {/* 5. Results */}
-        <section id="results" className="landing-section landing-section-alt" aria-labelledby="land-results">
-          <div className="join-inner">
-            <h2 id="land-results" className="landing-section-title">
-              Real work. Real progress. Real results.
-            </h2>
-            <p className="landing-section-lead">Every rep you log is tracked, so you can see the work paying off.</p>
-            <ul className="join-results">
-              {RESULTS.map(({ icon: Icon, title, body, soon }) => (
-                <li key={title}>
-                  <Icon size={20} className="join-card-icon" aria-hidden="true" />
-                  <div>
-                    <strong>
-                      {title} {soon && <ComingSoon />}
-                    </strong>
-                    <p className="muted">{body}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        {/* 6. Parents & coaches */}
+        {/* 5. Parents & coaches */}
         <section className="landing-section" aria-labelledby="land-viewers">
           <div className="join-inner">
             <h2 id="land-viewers" className="landing-section-title">
@@ -255,7 +213,7 @@ export function AthleteLanding() {
           </div>
         </section>
 
-        {/* 7. Resume */}
+        {/* 6. Resume */}
         <section className="landing-section landing-section-alt" aria-labelledby="land-resume">
           <div className="join-inner">
             <h2 id="land-resume" className="landing-section-title">
@@ -268,7 +226,7 @@ export function AthleteLanding() {
           </div>
         </section>
 
-        {/* 8. Pricing */}
+        {/* 7. Pricing */}
         <section id="pricing" className="landing-section" aria-labelledby="land-price">
           <div className="join-inner">
             <h2 id="land-price" className="landing-section-title">
@@ -358,7 +316,7 @@ export function AthleteLanding() {
           </div>
         </section>
 
-        {/* 9. Closing */}
+        {/* 8. Closing */}
         <section className="landing-section landing-section-alt join-signup" aria-labelledby="land-start">
           <div className="join-inner">
             <h2 id="land-start" className="landing-section-title">

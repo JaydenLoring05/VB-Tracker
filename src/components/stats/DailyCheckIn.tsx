@@ -61,7 +61,7 @@ function Slider({
  * "Anything hurting?". Built to take under 30 seconds on a phone with no
  * keyboard (sleep uses steppers; typing it is optional).
  */
-export function DailyCheckIn({ compact = false }: { compact?: boolean }) {
+export function DailyCheckIn() {
   const { stats, setStats, saveStats, history } = useRecoveryStats();
   const [answers, setAnswers] = useState<CheckInAnswers>(() => initialCheckIn(stats));
   const [painOpen, setPainOpen] = useState(false);
@@ -101,7 +101,7 @@ export function DailyCheckIn({ compact = false }: { compact?: boolean }) {
     <section className="panel daily-checkin" aria-labelledby="daily-checkin-title">
       <p className="micro micro-gold">Daily check-in &middot; 30 seconds</p>
       <h2 id="daily-checkin-title">How are you today?</h2>
-      {alreadyToday && !compact && (
+      {alreadyToday && (
         <p className="muted">You checked in today. Saving again updates today&apos;s entry.</p>
       )}
 
@@ -176,7 +176,7 @@ export function DailyCheckIn({ compact = false }: { compact?: boolean }) {
       {saved !== null && (
         <p className="checkin-saved" role="status">
           <Check size={18} aria-hidden="true" /> Saved. Readiness {saved}% &middot; {recoveryStatus(saved).label}.{" "}
-          {!compact && <Link href="/dashboard">Back to Today</Link>}
+          <Link href="/dashboard">Back to Today</Link>
         </p>
       )}
     </section>

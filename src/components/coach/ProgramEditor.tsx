@@ -159,6 +159,7 @@ export function ProgramEditor({ team }: { team: Team }) {
       <p className="muted program-intro">
         {team.name} already follows the standard four-phase plan, so athletes have a workout today with no setup.
         Change an exercise below and it updates for the whole team.
+        {team.plan_tier !== "paid" && " Adding, removing and reordering exercises here comes with the paid plan."}
       </p>
 
       <div className="tabs program-phase-tabs">
@@ -200,11 +201,6 @@ export function ProgramEditor({ team }: { team: Team }) {
                 onReset={() => resetDayOverride(activePhase, day.day)}
               />
             ) : (
-              <>
-                <p className="muted program-paid-gate">
-                  Full day editing (add, remove, and reorder any exercise) is a paid-plan feature.
-                  The preset picker below is available on every plan.
-                </p>
                 <div className="program-exercise-list">
                   {day.exercises.map((exercise) => {
                     const current = exerciseDefaults[exercise] ?? exercise;
@@ -236,7 +232,6 @@ export function ProgramEditor({ team }: { team: Team }) {
                     );
                   })}
                 </div>
-              </>
             )}
           </div>
         );

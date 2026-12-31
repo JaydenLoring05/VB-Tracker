@@ -11,6 +11,7 @@ import { ShareProgressButton } from "@/components/dashboard/ShareProgressButton"
 import { TeamNudge } from "@/components/dashboard/TeamNudge";
 import { ProgressRing } from "@/components/shared/ProgressRing";
 import { statusTone } from "@/components/shared/StatusLabel";
+import { useDemo } from "@/context/DemoContext";
 import { useTrackerContext } from "@/context/TrackerContext";
 import { useFirstWorkoutDay } from "@/hooks/useFirstWorkoutDay";
 import { useTodayISO, useTodayName } from "@/hooks/useToday";
@@ -26,6 +27,7 @@ import { useRecoveryStats } from "@/hooks/useRecoveryStats";
 import { usePushTrainingDays } from "@/hooks/usePushTrainingDays";
 import { useStartWorkout } from "@/hooks/useStartWorkout";
 import { useWorkoutProgress } from "@/hooks/useWorkoutProgress";
+import { checkedInToday } from "@/lib/dailyCheckIn";
 import { FIRST_WORKOUT_LABEL, START_WORKOUT_LABEL, todayWorkoutCta } from "@/lib/dashboardCta";
 import { exercisePreview, recoveryTipFor } from "@/lib/recoveryTips";
 import { requestStartToday } from "@/lib/startToday";
@@ -44,11 +46,14 @@ const RECOVERY_COLOR: Record<string, string> = {
 export function DashboardCards() {
   const today = useTodayName();
   const todayISO = useTodayISO();
-  const { teamOverride, substitutions, workoutDates } = useTrackerContext();
+  const { teamOverride, substitutions, workoutDates, dataLoaded } = useTrackerContext();
   const streak = useStreak();
   const { effectiveProfile: trainingProfile } = useTrainingProfile();
 
-  const { recovery, status, hasLoggedStats, readinessExplanation } = useRecoveryStats();
+  const { recovery, status, history, hasLoggedStats, readinessExplanation } = useRecoveryStats();
+  // The demo has no check-in page to open.
+  const isDemo = useDemo() !== null;
+  const offersCheckIn = !isDemo && dataLoaded && !checkedInToday(history);
   const { week, completedExercises, totalExercises, progress } = useWorkoutProgress();
   const { prs } = usePRs();
   const { openSession } = useStartWorkout();
@@ -145,7 +150,7 @@ export function DashboardCards() {
             {startsNow && (
               <p className="muted today-adjust">
                 Something sore, or want another day?{" "}
-                <Link href={cta.href} className="dashboard-inline-link">
+                <Link href={`${cta.href}#adjust`} className="dashboard-inline-link">
                   Adjust it first
                 </Link>
               </p>
@@ -191,37 +196,37 @@ export function DashboardCards() {
       <PushReminderNudge />
 
       <div className="today-lines">
+        {/* One tap to the check-in, in the open: it is the other thing to do each day (S-01). */}
+        {offersCheckIn && (
+          <Link href="/check-in" className="today-line today-line-link">
+            <span className="today-line-label">Daily check-in</span>
+            <span className="today-line-value">
+              <span className="muted">30 seconds</span>
+              <ArrowRight size={18} aria-hidden="true" />
+            </span>
+          </Link>
+        )}
+
+        {hasLoggedStats && (
         <details className="today-line">
           <summary>
             <span className="today-line-label">Recovery</span>
-            {hasLoggedStats ? (
-              <span className="today-line-value">
-                <strong>{recovery}%</strong>
-                <span className={`status status-${statusTone(status.label) ?? "ready"}`}>{status.label}</span>
-              </span>
-            ) : (
-              <span className="today-line-value muted">No check-in yet</span>
-            )}
+            <span className="today-line-value">
+              <strong>{recovery}%</strong>
+              <span className={`status status-${statusTone(status.label) ?? "ready"}`}>{status.label}</span>
+            </span>
           </summary>
 
           <div className="today-line-body">
-            {hasLoggedStats ? (
-              <div className="dashboard-recovery-body">
-                <ProgressRing value={recovery} color={ringColor} size={88}>
-                  <strong>{recovery}%</strong>
-                </ProgressRing>
-                <p className="muted">{readinessExplanation ?? status.message}</p>
-              </div>
-            ) : (
-              <>
-                <p className="muted">Log sleep, energy and soreness to get today&apos;s recovery score.</p>
-                <Link href="/check-in" className="button-link dashboard-card-cta">
-                  Log today&apos;s check-in
-                </Link>
-              </>
-            )}
+            <div className="dashboard-recovery-body">
+              <ProgressRing value={recovery} color={ringColor} size={88}>
+                <strong>{recovery}%</strong>
+              </ProgressRing>
+              <p className="muted">{readinessExplanation ?? status.message}</p>
+            </div>
           </div>
         </details>
+        )}
 
         <details className="today-line">
           <summary>

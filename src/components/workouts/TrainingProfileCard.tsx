@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { useTrackerContext } from "@/context/TrackerContext";
 import { useTrainingProfile } from "@/hooks/useTrainingProfile";
@@ -27,6 +27,11 @@ export function TrainingProfileCard({ adaptedCount }: { adaptedCount?: number })
   const { profile, checkInAreas, weekAdjust, setProfile } = useTrainingProfile();
   const { week, setWeek, setProgramStartDate } = useTrackerContext();
   const [repeating, setRepeating] = useState(false);
+  const [open, setOpen] = useState(false);
+  // "Adjust it first" on Today links to #adjust, so it opens on the choices.
+  useEffect(() => {
+    if (window.location.hash === "#adjust") setOpen(true);
+  }, []);
   const checkInOnly = checkInAreas.filter((area) => !profile.injuries.includes(area));
 
   const setDayRole = (day: Weekday, role: DayRole | "off") => {
@@ -52,10 +57,10 @@ export function TrainingProfileCard({ adaptedCount }: { adaptedCount?: number })
 
   return (
     <div className="panel training-profile-card">
-      <h3>Your plan fits you</h3>
+      <details open={open} onToggle={(event) => setOpen(event.currentTarget.open)} className="training-profile-adjust">
+      <summary>Something sore? Adjust your plan</summary>
       <p className="muted">
-        Pick your level and anything that hurts. Exercises swap to safer or better-fitting versions and rehab work
-        gets added.
+        Exercises swap to safer or better-fitting versions, and rehab work gets added.
       </p>
 
       <p className="training-profile-label">Age</p>
@@ -146,6 +151,11 @@ export function TrainingProfileCard({ adaptedCount }: { adaptedCount?: number })
         </div>
       </details>
 
+      <p className="muted training-profile-disclaimer" role="note">
+        {INJURY_DISCLAIMER}
+      </p>
+      </details>
+
       {weekAdjust.reasons.length > 0 && (
         <div className="training-profile-this-week" role="status">
           <p className="training-profile-label">This week</p>
@@ -186,9 +196,6 @@ export function TrainingProfileCard({ adaptedCount }: { adaptedCount?: number })
           rotator cuff and shoulder blade work every training day.
         </p>
       )}
-      <p className="muted training-profile-disclaimer" role="note">
-        {INJURY_DISCLAIMER}
-      </p>
     </div>
   );
 }

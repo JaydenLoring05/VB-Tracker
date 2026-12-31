@@ -4,6 +4,28 @@
   max-width: 720px;
 }
 
+.settings-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.settings-head h1 {
+  margin: 0;
+}
+
+.settings-head button {
+  width: auto;
+}
+
+/* On wider screens Log out is already in the top bar. */
+@media (min-width: 901px) {
+  .settings-head button {
+    display: none;
+  }
+}
+
 .settings-page form {
   display: grid;
   gap: var(--sp-2);

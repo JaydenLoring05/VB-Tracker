@@ -162,6 +162,11 @@ Rules for automated runs:
 
 ### Bugs
 
+- **S-01. Simpler app, 2026-12-31.** Jayden asked for the app to be as simple
+  as possible. Setup is three screens and asks only what changes the plan.
+  Equipment, goals and season dates are gone from it because the plan never
+  read them. The home page lost its results and "coming soon" sections.
+  Progress leads with jumps, results and PRs, with the rest under "More".
 - **B-22. Public walkthrough, 2026-12-31.** Jayden asked for the whole app to be
   used as a new person would and made ready for the public. Walked on a
   390x664 phone against a local copy: the header, tab bar and pinned buttons

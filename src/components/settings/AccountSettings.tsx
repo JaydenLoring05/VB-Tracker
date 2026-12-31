@@ -5,6 +5,7 @@ import { FormEvent, useState } from "react";
 
 import { useAccountData } from "@/hooks/useAccountData";
 import { DELETE_CONFIRMATION_PHRASE, isDeleteConfirmed } from "@/lib/accountData";
+import { LogoutButton } from "@/components/auth/LogoutButton";
 import { GuardianPrompt } from "@/components/guardian/GuardianPrompt";
 
 import { AthletePlan } from "./AthletePlan";
@@ -27,7 +28,10 @@ export function AccountSettings() {
 
   return (
     <div className="settings-page">
-      <h1>Settings</h1>
+      <div className="settings-head">
+        <h1>Settings</h1>
+        <LogoutButton />
+      </div>
 
       <AthletePlan />
       <InviteFriends />
@@ -94,16 +98,8 @@ export function AccountSettings() {
         )}
       </section>
 
-      <section className="panel">
-        <h2>Feedback</h2>
-        <p className="muted">Something broken, confusing, or missing? Tell us from inside the app.</p>
-        <Link href="/feedback?from=%2Fsettings" className="button-link">
-          Send feedback
-        </Link>
-      </section>
-
       <p className="muted">
-        See the <Link href="/privacy">Privacy Policy</Link> for what we collect and who can see it.
+        Something broken or confusing? <Link href="/feedback?from=%2Fsettings">Send feedback</Link>. See the <Link href="/privacy">Privacy Policy</Link> for what we collect and who can see it.
       </p>
     </div>
   );
