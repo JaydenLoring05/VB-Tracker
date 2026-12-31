@@ -706,3 +706,8 @@
   }
   .workout-leave .muted { margin-left: var(--sp-2); font-size: var(--fs-sm); font-weight: 400; }
 }
+
+/* The four numbers sit two across on phones, so what comes next is on the screen too (S-01). */
+@media (max-width: 520px) {
+  .grid-4.workout-summary-stats { grid-template-columns: 1fr 1fr; gap: var(--sp-2); margin: var(--sp-4) 0; }
+}

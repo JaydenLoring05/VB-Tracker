@@ -169,6 +169,7 @@
   font-family: var(--font-display);
   font-size: 18px;
   font-weight: 700;
+  text-decoration: none;
 }
 
 @media (max-width: 900px) {
@@ -260,28 +261,31 @@
     padding: var(--sp-5) var(--sp-4) calc(var(--nav-h) + var(--sp-8) + env(safe-area-inset-bottom));
   }
 
+  /* One line on phones (S-01). Logging out is in Settings, a tap on the initial away. */
   .topbar {
-    position: sticky;
-    top: 0;
-    z-index: 50;
-    margin: calc(var(--sp-5) * -1) calc(var(--sp-4) * -1) var(--sp-5);
-    padding: var(--sp-4);
-    background: color-mix(in oklch, var(--bg) 88%, transparent);
-    backdrop-filter: blur(16px);
-    border-bottom: 1px solid var(--border);
+    margin-bottom: var(--sp-4);
+  }
+
+  .topbar > :first-child {
+    min-width: 0;
   }
 
   .topbar h1 {
-    font-size: 30px;
+    overflow: hidden;
+    font-size: var(--fs-lg);
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
-  .topbar p {
-    font-size: var(--fs-xs);
+  .topbar p,
+  .topbar-user button {
+    display: none;
   }
 
   .avatar {
-    width: 36px;
-    height: 36px;
+    width: 44px;
+    height: 44px;
   }
 }
 
@@ -302,13 +306,5 @@
   .main {
     padding-left: var(--sp-4);
     padding-right: var(--sp-4);
-  }
-
-  .topbar {
-    align-items: flex-start;
-  }
-
-  .topbar h1 {
-    font-size: 28px;
   }
 }

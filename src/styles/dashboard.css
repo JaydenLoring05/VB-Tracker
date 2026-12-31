@@ -89,6 +89,21 @@
   transition: background-color var(--transition);
 }
 
+.today-line-link {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: 52px;
+  padding: var(--sp-3) var(--sp-4);
+  border-color: color-mix(in oklch, var(--gold) 35%, var(--border));
+  color: var(--text);
+  text-decoration: none;
+}
+
+.today-line-link .today-line-label {
+  color: var(--text);
+}
+
 .today-line summary::-webkit-details-marker {
   display: none;
 }

@@ -340,11 +340,21 @@
   color: var(--text);
 }
 
-/* Phones keep the header to "Log in" and the trial button; coaches find /pilot in section 6 and the footer. */
+/* The four focus areas are two across on phones, names only (S-01). */
 @media (max-width: 520px) {
-  .join-page .landing-header-nav a.join-coach-link {
-    display: none;
-  }
+  .join-cards.join-cards-compact { grid-template-columns: 1fr 1fr; gap: var(--sp-2); }
+  .join-cards-compact .join-card p { display: none; }
+
+  /* Three links and the logo have to fit without touching. */
+  .join-page .landing-header-nav { gap: var(--sp-1); }
+  .join-page .landing-header-nav a:not(.btn) { font-size: 13px; }
+  .join-page .landing-header-nav .btn { padding: 6px 10px; font-size: 13px; }
+  .join-page .landing-header .brand-wordmark { font-size: 17px; }
+}
+
+/* The narrowest phones have no room for it; coaches use the pricing card and the footer. */
+@media (max-width: 380px) {
+  .join-page .landing-header-nav a.join-coach-link { display: none; }
 }
 
 .join-hero-note {
@@ -365,51 +375,9 @@
   vertical-align: middle;
 }
 
-.join-soon-line {
-  margin: var(--sp-5) 0 0;
-  line-height: 1.55;
-}
-
-.join-soon-line .landing-soon {
-  margin-right: var(--sp-2);
-}
-
-.join-results {
-  display: grid;
-  gap: var(--sp-4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.join-results li {
-  display: flex;
-  gap: var(--sp-3);
-  align-items: flex-start;
-}
-
-.join-results li .join-card-icon {
-  flex: 0 0 auto;
-  margin-top: 2px;
-}
-
-.join-results p {
-  margin: var(--sp-1) 0 0;
-  line-height: 1.5;
-}
-
-.join-results .landing-soon {
-  margin-left: var(--sp-2);
-}
-
 @media (min-width: 760px) {
   .join-cards-4 {
     grid-template-columns: repeat(2, 1fr);
-  }
-
-  .join-results {
-    grid-template-columns: repeat(2, 1fr);
-    gap: var(--sp-5) var(--sp-6);
   }
 }
 

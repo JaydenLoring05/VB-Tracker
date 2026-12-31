@@ -333,11 +333,6 @@ html:has(dialog[open]) {
   max-width: 100%;
 }
 
-.program-paid-gate {
-  margin: 0 0 var(--sp-3);
-  font-size: var(--fs-sm);
-}
-
 .program-full-editor-list {
   list-style: none;
   margin: 0 0 var(--sp-3);

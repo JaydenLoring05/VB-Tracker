@@ -19,39 +19,27 @@ import {
 } from "@/lib/guardian";
 import { Week1Card } from "@/components/onboarding/Week1Card";
 import { week1Preview } from "@/lib/week1Preview";
-import { ATHLETE_GOALS, AthleteGoal, SPORTS, Sport, positionLabel } from "@/lib/athleteSignup";
+import { SPORTS, Sport, positionLabel } from "@/lib/athleteSignup";
 import {
-  EQUIPMENT,
-  Equipment,
-  equipmentNote,
-  goalLabels,
   levelForYearsLifting,
   onboardingSteps,
   OnboardingStep,
-  quizToRow,
-  SEASON_PHASES,
-  SeasonPhase,
-  secondaryGoalOptions,
-  validateSeasonDates,
   weeklyWithPracticeDays,
   YEARS_LIFTING,
   YearsLifting
 } from "@/lib/onboardingQuiz";
-import { createClient as createGuardianClient } from "@/lib/supabase/client";
-import { POSITION_PROGRAMS } from "@/data/positionPrograms";
 import { useProfile } from "@/hooks/useProfile";
 import { useTrainingProfile } from "@/hooks/useTrainingProfile";
 import type { TrainingProfile } from "@/lib/trainingProfile";
 import { useTeam } from "@/hooks/useTeam";
 import { pendingInviteFrom, PENDING_INVITE_KEY } from "@/lib/invite";
 import { startingProgramKeyForPosition } from "@/lib/positionProgram";
-import { INJURY_AREAS, InjuryArea, TRAINING_LEVELS, WEEKDAYS, Weekday } from "@/lib/trainingProfile";
+import { INJURY_AREAS, InjuryArea, WEEKDAYS, Weekday } from "@/lib/trainingProfile";
 import { createClient } from "@/lib/supabase/client";
 
 type Role = "coach" | "athlete";
 
 const POSITIONS = ["Outside Hitter", "Middle Blocker", "Opposite", "Setter", "Libero/DS"];
-const COMPETITIVE_LEVELS = ["Middle School", "JV", "Varsity", "Club", "College"];
 
 export function OnboardingFlow() {
   const router = useRouter();
@@ -64,37 +52,26 @@ export function OnboardingFlow() {
   const [role, setRole] = useState<Role | null>(null);
 
   const [teamName, setTeamName] = useState("");
-  const [competitiveLevel, setCompetitiveLevel] = useState(COMPETITIVE_LEVELS[2]);
-  const [seasonStart, setSeasonStart] = useState("");
-  const [seasonEnd, setSeasonEnd] = useState("");
-  const [athletesExpected, setAthletesExpected] = useState("");
-  const [trainingDays, setTrainingDays] = useState("");
   const [guardian, setGuardian] = useState<GuardianAnswer>(EMPTY_GUARDIAN_ANSWER);
   // Age and parent consent given on the sign-up screen (N-03). Null means
   // onboarding asks: Google sign-in from the sign-in screen, or older accounts.
   const [signupAge, setSignupAge] = useState<AgeFields | null>(null);
-  const [guardianError, setGuardianError] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
 
   const [sport, setSport] = useState<Sport>("volleyball");
-  const [position, setPosition] = useState(POSITIONS[0]);
+  const [position, setPosition] = useState<string | null>(null);
   const [otherPosition, setOtherPosition] = useState("");
-  const [goal, setGoal] = useState<AthleteGoal>("jump");
-  // Setup quiz (F-06, P-03): the plan adapts to these from the first workout.
+  // Only what changes the plan is asked (S-01). Nothing is picked for the athlete: a default
+  // position or level is easy to tap past, and it decides the whole plan.
   const [soreAreas, setSoreAreas] = useState<InjuryArea[]>([]);
-  const [ageFields, setAgeFields] = useState<AgeFields | null>(null);
-  const [yearsLifting, setYearsLifting] = useState<YearsLifting>("1to2");
-  const [equipment, setEquipment] = useState<Equipment>("fullGym");
-  const [secondaryGoal, setSecondaryGoal] = useState<AthleteGoal | null>(null);
-  const [seasonPhase, setSeasonPhase] = useState<SeasonPhase>("offSeason");
+  const [yearsLifting, setYearsLifting] = useState<YearsLifting | null>(null);
   const [practiceDays, setPracticeDays] = useState<Weekday[]>([]);
-  const [seasonError, setSeasonError] = useState<string | null>(null);
-  const [solo, setSolo] = useState(false);
   const [previewProfile, setPreviewProfile] = useState<TrainingProfile | null>(null);
   const [inviteCode, setInviteCode] = useState("");
+  const [joinedTeam, setJoinedTeam] = useState(false);
   // From an invite link (/join/<code>): this browser's saved code, else the
   // one stored on the account at sign-up.
   const [pendingInvite, setPendingInvite] = useState<string | null>(null);
-  const autoJoinTried = useRef(false);
 
   const [saving, setSaving] = useState(false);
 
@@ -125,7 +102,14 @@ export function OnboardingFlow() {
     createClient()
       .auth.getUser()
       .then(({ data }) => {
-        setPendingInvite(pendingInviteFrom(stored, data.user?.user_metadata));
+        const invite = pendingInviteFrom(stored, data.user?.user_metadata);
+        setPendingInvite(invite);
+        if (invite) {
+          // An invite link is for athletes, so don't ask which they are. "Back" still does.
+          setInviteCode(invite);
+          setRole("athlete");
+          setStep((current) => (current === "role" ? "details" : current));
+        }
         setSignupAge(fieldsFromSignupMetadata(data.user?.user_metadata) ?? fieldsFromSignupMetadata(storedAge));
       });
   }, []);
@@ -139,23 +123,6 @@ export function OnboardingFlow() {
     }
     await createClient().auth.updateUser({ data: { pending_invite: null } });
   }
-
-  // Athletes who came from an invite link join automatically at the team step.
-  useEffect(() => {
-    if (step !== "team" || role !== "athlete" || !pendingInvite || autoJoinTried.current) return;
-    autoJoinTried.current = true;
-    setInviteCode(pendingInvite);
-    setSaving(true);
-    joinTeam(pendingInvite).then(async (ok) => {
-      setSaving(false);
-      if (ok) {
-        await clearPendingInvite();
-        reloadData();
-        setStep("done");
-      }
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [step, role, pendingInvite]);
 
   // Setup is finished: the next sign-in goes to the dashboard, not back here.
   useEffect(() => {
@@ -186,137 +153,100 @@ export function OnboardingFlow() {
 
   function selectRole(next: Role) {
     setRole(next);
-    setStep("details");
+    setFormError(null);
+    setStep(next === "coach" ? "team" : "details");
   }
 
-
-  async function handleRoleDetailsSubmit(event: FormEvent) {
+  async function handleAthleteSubmit(event: FormEvent) {
     event.preventDefault();
     if (saving) return;
 
     // Athletes who didn't give their age at sign-up answer it here; under 13
     // needs a parent's consent before going on (N-03).
-    const guardianResult =
-      role !== "athlete" ? null : signupAge ? ({ ok: true, fields: signupAge } as const) : validateGuardianAnswer(guardian);
-    if (guardianResult && !guardianResult.ok) {
-      setGuardianError(guardianResult.error);
+    const age = signupAge ? ({ ok: true, fields: signupAge } as const) : validateGuardianAnswer(guardian);
+    if (!age.ok) {
+      setFormError(age.error);
       return;
     }
-    setGuardianError(null);
-    setSaving(true);
-
-    if (role === "coach") {
-      await updateProfile({
-        competitive_level: competitiveLevel,
-        season_start: seasonStart || null,
-        season_end: seasonEnd || null,
-        training_days_per_week: trainingDays ? Number(trainingDays) : null,
-        athletes_expected: athletesExpected ? Number(athletesExpected) : null
-      });
-      setSaving(false);
-      setStep("team");
+    if (sport === "volleyball" && !position) {
+      setFormError("Pick your position.");
       return;
     }
-
-    // Athletes answer the quiz (P-03) before anything is saved.
-    setAgeFields(guardianResult?.ok ? guardianResult.fields : null);
-    setSaving(false);
-    setStep("training");
-  }
-
-  function handleTrainingSubmit(event: FormEvent) {
-    event.preventDefault();
-    setStep("season");
-  }
-
-  async function handleSeasonSubmit(event: FormEvent) {
-    event.preventDefault();
-    if (saving) return;
-    const dateError = validateSeasonDates(seasonStart, seasonEnd);
-    if (dateError) {
-      setSeasonError(dateError);
+    if (!yearsLifting) {
+      setFormError("Pick how long you've been lifting.");
       return;
     }
-    setSeasonError(null);
+    setFormError(null);
     setSaving(true);
 
     const answers: TrainingProfile = {
       level: levelForYearsLifting(yearsLifting),
       injuries: soreAreas,
-      ageGroup: ageFields?.age_group ?? null,
+      ageGroup: age.fields.age_group ?? null,
       weekly: weeklyWithPracticeDays(savedTrainingProfile.weekly ?? {}, practiceDays)
     };
     setPreviewProfile(answers);
     setTrainingProfile(answers);
-    await updateProfile({
-      position: positionLabel(sport, position, otherPosition),
-      training_goals: goalLabels(goal, secondaryGoal),
-      season_start: seasonStart || null,
-      season_end: seasonEnd || null
-    });
+    // Never blank: Today reads a blank position as "setup not finished".
+    const sportName = SPORTS.find((option) => option.value === sport)?.label ?? null;
+    await updateProfile({ position: positionLabel(sport, position ?? "", otherPosition) ?? sportName });
     // The plan is assigned from the answers: a volleyball position gets its
     // starting program, every other sport the all-round plan. Saved
     // separately so a missing column can't block the answers above. A coach
     // program still replaces it.
     await setStartingProgram(sport === "volleyball" ? startingProgramKeyForPosition(position) : null);
-    const { data } = await createGuardianClient().auth.getUser();
+    const supabase = createClient();
+    const { data } = await supabase.auth.getUser();
     if (data.user) {
-      if (ageFields) {
-        // Separate write: before schema_v61 these columns don't exist, and
-        // that mustn't block onboarding. The athlete is asked again on Today.
-        const { error } = await createGuardianClient()
-          .from("profiles")
-          .upsert({ user_id: data.user.id, sport, ...ageFields }, { onConflict: "user_id" });
-        if (error) console.error("Failed to save age and sport", error);
-        else {
-          try {
-            window.localStorage.removeItem(SIGNUP_AGE_KEY);
-          } catch {
-            // Nothing to clear.
-          }
+      // Separate write: before schema_v61 these columns don't exist, and
+      // that mustn't block onboarding. The athlete is asked again on Today.
+      const { error } = await supabase
+        .from("profiles")
+        .upsert({ user_id: data.user.id, sport, ...age.fields }, { onConflict: "user_id" });
+      if (error) console.error("Failed to save age and sport", error);
+      else {
+        try {
+          window.localStorage.removeItem(SIGNUP_AGE_KEY);
+        } catch {
+          // Nothing to clear.
         }
       }
-      // Separate write too: before schema_v66 these columns don't exist.
-      const { error: quizError } = await createGuardianClient()
+      // Separate write too: before schema_v66 this column doesn't exist.
+      const { error: quizError } = await supabase
         .from("profiles")
-        .upsert(
-          { user_id: data.user.id, ...quizToRow({ yearsLifting, equipment, seasonPhase }) },
-          { onConflict: "user_id" }
-        );
+        .upsert({ user_id: data.user.id, years_lifting: yearsLifting }, { onConflict: "user_id" });
       if (quizError) console.error("Failed to save quiz answers", quizError);
     }
 
+    if (inviteCode.trim()) {
+      const joined = await joinTeam(inviteCode.trim());
+      if (!joined) {
+        // useTeam's message shows next to the code. Everything else is saved.
+        setSaving(false);
+        return;
+      }
+      setJoinedTeam(true);
+      if (pendingInvite) await clearPendingInvite();
+      // The coach's program replaces the starting one, so read the plan again
+      // before the athlete can start workout 1 from it.
+      reloadData();
+    }
+
     setSaving(false);
-    setStep("team");
+    setStep("done");
   }
 
-  async function handleTeamStep(event: FormEvent) {
+  async function handleCoachSubmit(event: FormEvent) {
     event.preventDefault();
     if (saving) return;
     setSaving(true);
-
-    const ok = role === "coach" ? await createTeam(teamName.trim()) : await joinTeam(inviteCode.trim());
-
+    const ok = await createTeam(teamName.trim());
     setSaving(false);
-    if (ok && role === "athlete" && pendingInvite) await clearPendingInvite();
-    // The coach's program replaces the starting one, so read the plan again
-    // before the athlete can start workout 1 from it.
-    if (ok && role === "athlete") reloadData();
     if (ok) setStep("done");
-  }
-
-  function trainSolo() {
-    setSolo(true);
-    setStep("done");
   }
 
   function toggleSoreArea(area: InjuryArea) {
     setSoreAreas((current) => (current.includes(area) ? current.filter((item) => item !== area) : [...current, area]));
-  }
-
-  function pickGoal(next: AthleteGoal) {
-    setGoal(next);
-    if (secondaryGoal === next) setSecondaryGoal(null);
   }
 
   function togglePracticeDay(day: Weekday) {
@@ -346,12 +276,6 @@ export function OnboardingFlow() {
       {step === "role" && (
         <div className="onboarding-step">
           <h2>Welcome! Are you a coach or an athlete?</h2>
-          {pendingInvite && (
-            <p className="muted onboarding-invite-note">
-              You&apos;re joining a team from an invite link. Choose &quot;I&apos;m an Athlete&quot; and you&apos;ll be added
-              at the end.
-            </p>
-          )}
           <div className="onboarding-role-choice">
             <button type="button" onClick={() => selectRole("coach")}>
               I&apos;m a Coach
@@ -360,148 +284,89 @@ export function OnboardingFlow() {
               I&apos;m an Athlete
             </button>
           </div>
+          <p className="muted onboarding-parent-note">
+            Parent? Choose &quot;I&apos;m an Athlete&quot; and answer for your player.
+          </p>
         </div>
       )}
 
-      {step === "details" && role === "coach" && (
-        <form className="onboarding-step onboarding-form" onSubmit={handleRoleDetailsSubmit}>
-          <h2>Tell us about your team</h2>
-
+      {step === "team" && role === "coach" && (
+        <form className="onboarding-step onboarding-form" onSubmit={handleCoachSubmit}>
+          <h2>Name your team</h2>
           <label>
-            Competitive level
-            <select value={competitiveLevel} onChange={(e) => setCompetitiveLevel(e.target.value)}>
-              {COMPETITIVE_LEVELS.map((level) => (
-                <option key={level} value={level}>
-                  {level}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label>
-            Season start
-            <input type="date" value={seasonStart} onChange={(e) => setSeasonStart(e.target.value)} />
-          </label>
-
-          <label>
-            Season end
-            <input type="date" value={seasonEnd} onChange={(e) => setSeasonEnd(e.target.value)} />
-          </label>
-
-          <label>
-            Expected number of athletes
+            Team name
             <input
-              type="number"
-              min={1}
-              value={athletesExpected}
-              onChange={(e) => setAthletesExpected(e.target.value)}
+              value={teamName}
+              onChange={(e) => setTeamName(e.target.value)}
+              placeholder="ex: Varsity Girls"
+              required
             />
           </label>
-
-          <label>
-            Training days per week
-            <input
-              type="number"
-              min={1}
-              max={7}
-              value={trainingDays}
-              onChange={(e) => setTrainingDays(e.target.value)}
-            />
-          </label>
-
-          <button type="submit" disabled={saving}>
-            {saving ? "Saving..." : "Continue"}
-          </button>
+          {teamError && (
+            <p className="guardian-error" role="alert">
+              {teamError}
+            </p>
+          )}
+          <div className="onboarding-actions">
+            <button type="button" className="ghost" onClick={() => setStep("role")} disabled={saving}>
+              Back
+            </button>
+            <button type="submit" disabled={!teamName.trim() || saving}>
+              {saving ? "Creating..." : "Create Team"}
+            </button>
+          </div>
         </form>
       )}
 
       {step === "details" && role === "athlete" && (
-        <form className="onboarding-step onboarding-form" onSubmit={handleRoleDetailsSubmit}>
-          <h2>Tell us about you</h2>
+        <form className="onboarding-step onboarding-form" onSubmit={handleAthleteSubmit}>
+          <h2>Build your plan</h2>
 
           {!signupAge && <GuardianFields value={guardian} onChange={setGuardian} idPrefix="onboarding-guardian" />}
 
-          <fieldset className="onboarding-quiz">
-            <legend>Sport</legend>
-            <div className="filter-row">
-              {SPORTS.map((option) => (
-                <button
-                  key={option.value}
-                  type="button"
-                  className={sport === option.value ? "" : "ghost"}
-                  aria-pressed={sport === option.value}
-                  onClick={() => setSport(option.value)}
-                >
-                  {option.label}
-                </button>
-              ))}
-            </div>
-          </fieldset>
+          {sport === "volleyball" && (
+            <fieldset className="onboarding-quiz">
+              <legend>Your position</legend>
+              <div className="filter-row">
+                {POSITIONS.map((option) => (
+                  <button
+                    key={option}
+                    type="button"
+                    className={position === option ? "" : "ghost"}
+                    aria-pressed={position === option}
+                    onClick={() => setPosition(option)}
+                  >
+                    {option}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+          )}
 
-          {sport === "volleyball" ? (
-            <>
-              <label>
-                Position
-                <select value={position} onChange={(e) => setPosition(e.target.value)}>
-                  {POSITIONS.map((option) => (
-                    <option key={option} value={option}>
-                      {option}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              {startingProgramKeyForPosition(position) && (
-                <p className="muted">
-                  You&apos;ll start on the {POSITION_PROGRAMS[startingProgramKeyForPosition(position)!].label} program:{" "}
-                  {POSITION_PROGRAMS[startingProgramKeyForPosition(position)!].focus}
-                </p>
-              )}
-            </>
-          ) : (
+          <details className="onboarding-extra">
+            <summary>Play another sport?</summary>
             <label>
-              Position (optional)
-              <input
-                value={otherPosition}
-                onChange={(e) => setOtherPosition(e.target.value)}
-                placeholder="ex: Point guard, Sprinter"
-                maxLength={40}
-              />
+              Sport
+              <select value={sport} onChange={(e) => setSport(e.target.value as Sport)}>
+                {SPORTS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
             </label>
-          )}
-
-          <fieldset className="onboarding-quiz">
-            <legend>Any injuries or sore spots? (optional)</legend>
-            <div className="filter-row">
-              {INJURY_AREAS.map((option) => (
-                <button
-                  key={option.value}
-                  type="button"
-                  className={soreAreas.includes(option.value) ? "" : "ghost"}
-                  aria-pressed={soreAreas.includes(option.value)}
-                  onClick={() => toggleSoreArea(option.value)}
-                >
-                  {option.label}
-                </button>
-              ))}
-            </div>
-            <p className="muted">Your workouts swap to joint-friendly versions and add rehab work. Change it any time.</p>
-          </fieldset>
-
-          {guardianError && (
-            <p className="guardian-error" role="alert">
-              {guardianError}
-            </p>
-          )}
-
-          <button type="submit" disabled={saving}>
-            {saving ? "Saving..." : "Continue"}
-          </button>
-        </form>
-      )}
-
-      {step === "training" && role === "athlete" && (
-        <form className="onboarding-step onboarding-form" onSubmit={handleTrainingSubmit}>
-          <h2>Your training</h2>
+            {sport !== "volleyball" && (
+              <label>
+                Position (optional)
+                <input
+                  value={otherPosition}
+                  onChange={(e) => setOtherPosition(e.target.value)}
+                  placeholder="ex: Point guard, Sprinter"
+                  maxLength={40}
+                />
+              </label>
+            )}
+          </details>
 
           <fieldset className="onboarding-quiz">
             <legend>How long have you been lifting?</legend>
@@ -518,110 +383,10 @@ export function OnboardingFlow() {
                 </button>
               ))}
             </div>
-            <p className="muted">
-              You&apos;ll start at {TRAINING_LEVELS.find((option) => option.value === levelForYearsLifting(yearsLifting))?.label}{" "}
-              level. Change it any time on Workouts.
-            </p>
           </fieldset>
 
           <fieldset className="onboarding-quiz">
-            <legend>What can you train with?</legend>
-            <div className="filter-row">
-              {EQUIPMENT.map((option) => (
-                <button
-                  key={option.value}
-                  type="button"
-                  className={equipment === option.value ? "" : "ghost"}
-                  aria-pressed={equipment === option.value}
-                  onClick={() => setEquipment(option.value)}
-                >
-                  {option.label}
-                </button>
-              ))}
-            </div>
-            <p className="muted">
-              {EQUIPMENT.find((option) => option.value === equipment)?.hint}
-              {equipmentNote(equipment) ? `. ${equipmentNote(equipment)}` : ""}
-            </p>
-          </fieldset>
-
-          <fieldset className="onboarding-quiz">
-            <legend>Main goal</legend>
-            <div className="filter-row">
-              {ATHLETE_GOALS.map((option) => (
-                <button
-                  key={option.value}
-                  type="button"
-                  className={goal === option.value ? "" : "ghost"}
-                  aria-pressed={goal === option.value}
-                  onClick={() => pickGoal(option.value)}
-                >
-                  {option.label}
-                </button>
-              ))}
-            </div>
-          </fieldset>
-
-          <fieldset className="onboarding-quiz">
-            <legend>Second goal (optional)</legend>
-            <div className="filter-row">
-              {secondaryGoalOptions(goal).map((option) => (
-                <button
-                  key={option.value}
-                  type="button"
-                  className={secondaryGoal === option.value ? "" : "ghost"}
-                  aria-pressed={secondaryGoal === option.value}
-                  onClick={() => setSecondaryGoal(secondaryGoal === option.value ? null : option.value)}
-                >
-                  {option.label}
-                </button>
-              ))}
-            </div>
-          </fieldset>
-
-          <div className="onboarding-actions">
-            <button type="button" className="ghost" onClick={() => setStep("details")}>
-              Back
-            </button>
-            <button type="submit">Continue</button>
-          </div>
-        </form>
-      )}
-
-      {step === "season" && role === "athlete" && (
-        <form className="onboarding-step onboarding-form" onSubmit={handleSeasonSubmit}>
-          <h2>Your season</h2>
-
-          <fieldset className="onboarding-quiz">
-            <legend>Where are you in your season?</legend>
-            <div className="filter-row">
-              {SEASON_PHASES.map((option) => (
-                <button
-                  key={option.value}
-                  type="button"
-                  className={seasonPhase === option.value ? "" : "ghost"}
-                  aria-pressed={seasonPhase === option.value}
-                  onClick={() => setSeasonPhase(option.value)}
-                >
-                  {option.label}
-                </button>
-              ))}
-            </div>
-            <p className="muted">{SEASON_PHASES.find((option) => option.value === seasonPhase)?.hint}</p>
-          </fieldset>
-
-          <label>
-            Season start (optional)
-            <input type="date" value={seasonStart} onChange={(e) => setSeasonStart(e.target.value)} />
-          </label>
-
-          <label>
-            Season end (optional)
-            <input type="date" value={seasonEnd} onChange={(e) => setSeasonEnd(e.target.value)} />
-          </label>
-
-          <fieldset className="onboarding-quiz">
-            <legend>Which days do you have practice? (optional)</legend>
+            <legend>Practice days (optional)</legend>
             <div className="filter-row">
               {WEEKDAYS.map((day) => (
                 <button
@@ -636,69 +401,33 @@ export function OnboardingFlow() {
                 </button>
               ))}
             </div>
-            <p className="muted">Practice days get no extra jumping, so your legs stay fresh.</p>
           </fieldset>
 
-          {seasonError && (
-            <p className="guardian-error" role="alert">
-              {seasonError}
-            </p>
-          )}
+          <fieldset className="onboarding-quiz">
+            <legend>Anything sore? (optional)</legend>
+            <div className="filter-row">
+              {INJURY_AREAS.map((option) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  className={soreAreas.includes(option.value) ? "" : "ghost"}
+                  aria-pressed={soreAreas.includes(option.value)}
+                  onClick={() => toggleSoreArea(option.value)}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+          </fieldset>
 
-          <div className="onboarding-actions">
-            <button type="button" className="ghost" onClick={() => setStep("training")} disabled={saving}>
-              Back
-            </button>
-            <button type="submit" disabled={saving}>
-              {saving ? "Saving..." : "Continue"}
-            </button>
-          </div>
-        </form>
-      )}
-
-      {step === "team" && role === "coach" && (
-        <form className="onboarding-step onboarding-form" onSubmit={handleTeamStep}>
-          <h2>Create your team</h2>
-          <label>
-            Team name
-            <input
-              value={teamName}
-              onChange={(e) => setTeamName(e.target.value)}
-              placeholder="ex: Varsity Girls"
-              required
-            />
-          </label>
-          {teamError && (
-            <p className="muted" role="alert">
-              {teamError}
-            </p>
-          )}
-          <button type="submit" disabled={!teamName.trim() || saving}>
-            {saving ? "Creating..." : "Create Team"}
-          </button>
-        </form>
-      )}
-
-      {step === "team" && role === "athlete" && (
-        <form className="onboarding-step onboarding-form" onSubmit={handleTeamStep}>
-          <h2>Train solo, or join a team</h2>
-          {pendingInvite && saving && <p className="muted">Joining your team from the invite link…</p>}
-
-          <div className="onboarding-solo">
-            <p className="muted">NextRep works on your own: your plan, check-ins and progress. No team needed.</p>
-            <button type="button" onClick={trainSolo} disabled={saving}>
-              Train solo
-            </button>
-          </div>
-
-          <details className="onboarding-team-code" open={Boolean(pendingInvite)}>
+          <details className="onboarding-extra" open={Boolean(pendingInvite) || Boolean(teamError) || undefined}>
             <summary>Have a team code? (optional)</summary>
             <label>
-              Invite code from your coach
+              Code from your coach
               <input
                 value={inviteCode}
                 onChange={(e) => setInviteCode(e.target.value.toUpperCase())}
-                placeholder="Invite code"
+                placeholder="Team code"
                 autoCapitalize="characters"
                 autoComplete="off"
                 spellCheck={false}
@@ -706,14 +435,26 @@ export function OnboardingFlow() {
               />
             </label>
             {teamError && (
-              <p className="muted" role="alert">
-                {teamError}
+              <p className="guardian-error" role="alert">
+                {teamError} Fix the code, or clear it to train on your own.
               </p>
             )}
-            <button type="submit" className="secondary" disabled={!inviteCode.trim() || saving}>
-              {saving ? "Joining..." : "Join Team"}
-            </button>
           </details>
+
+          {formError && (
+            <p className="guardian-error" role="alert">
+              {formError}
+            </p>
+          )}
+
+          <div className="onboarding-actions">
+            <button type="button" className="ghost" onClick={() => setStep("role")} disabled={saving}>
+              Back
+            </button>
+            <button type="submit" disabled={saving}>
+              {saving ? "Building..." : "Build my plan"}
+            </button>
+          </div>
         </form>
       )}
 
@@ -723,10 +464,13 @@ export function OnboardingFlow() {
           <p className="muted">
             {role === "coach"
               ? "Your team is ready. Share your invite code with athletes from the coach dashboard."
-              : solo
-                ? "Your plan is set up around you. You can join a team any time."
-                : "You're on the roster and your plan is ready."}
+              : joinedTeam
+                ? "You're on the roster and your plan is ready."
+                : "Your plan is ready."}
           </p>
+          {role === "athlete" && (
+            <p className="muted">No gym, or can&apos;t do an exercise? Tap Swap on it in Plan.</p>
+          )}
           {tried === "finished" && workoutDates.length > 0 && <p>Workout 1 is saved to your account.</p>}
           <div className="onboarding-finish">
             {offersWorkout && (
@@ -742,8 +486,8 @@ export function OnboardingFlow() {
             <Week1Card
               preview={week1Preview({
                 sport,
-                position,
-                positionLabel: positionLabel(sport, position, otherPosition) ?? position,
+                position: position ?? "",
+                positionLabel: positionLabel(sport, position ?? "", otherPosition) ?? "Athlete",
                 profile: previewProfile
               })}
             />

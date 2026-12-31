@@ -38,6 +38,10 @@ export default function PilotPage() {
             We are choosing 3 volleyball programs as founding teams. Tell us a little about yours
             and we will reply by email.
           </p>
+          <p className="muted">
+            Rather start now? <Link href="/login?mode=sign-up">Create your team yourself</Link> and invite your
+            athletes in a minute.
+          </p>
         </div>
 
         <PilotForm />

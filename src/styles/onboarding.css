@@ -32,22 +32,6 @@
   color: var(--muted);
 }
 
-.onboarding-goals {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: var(--sp-3);
-  display: grid;
-  gap: 8px;
-}
-
-.onboarding-goal-option {
-  display: flex !important;
-  flex-direction: row !important;
-  align-items: center;
-  gap: 8px;
-  color: var(--text) !important;
-}
-
 /* Setup quiz and solo option (F-06). */
 .onboarding-quiz {
   border: 0;
@@ -65,14 +49,25 @@
   font-size: 0.85rem;
 }
 
-.onboarding-solo {
-  margin-top: 18px;
-  padding-top: 16px;
-  border-top: 1px solid var(--border);
+/* Things most athletes don't need, folded away (S-01). */
+.onboarding-extra summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
-.onboarding-solo p {
-  margin: 0 0 10px;
+.onboarding-extra label + label { margin-top: var(--sp-2); }
+
+.onboarding-parent-note { margin: var(--sp-4) 0 0; }
+
+/* Setup is one job: on phones the tab bar and header would only lead away from it. */
+@media (max-width: 900px) {
+  body:has(.onboarding-flow) :is(.sidebar, .topbar, .install-banner) { display: none; }
 }
 
 /* Back and Continue on the athlete quiz steps (P-03). */

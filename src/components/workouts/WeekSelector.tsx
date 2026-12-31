@@ -9,7 +9,7 @@ import { todayISO } from "@/lib/storage";
 
 export function WeekSelector() {
   const { week, setWeek } = useWorkoutProgress();
-  const { programStartDate, setProgramStartDate } = useTrackerContext();
+  const { programStartDate, setProgramStartDate, teamOverride } = useTrackerContext();
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState(false);
 
@@ -22,6 +22,9 @@ export function WeekSelector() {
     setSaving(false);
     setSaveError(!ok);
   }
+
+  // A starting program or a coach's program is the same week every week, so there is no week to pick.
+  if (teamOverride?.customProgram) return null;
 
   return (
     <>

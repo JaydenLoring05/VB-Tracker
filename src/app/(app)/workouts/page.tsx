@@ -10,10 +10,10 @@ export default function WorkoutsPage() {
     <>
       <PlanTabs current="/workouts" />
       <WeekSelector />
-      <PhaseSummary />
+      <WorkoutGrid />
 
       <div style={{ marginTop: 24 }}>
-        <WorkoutGrid />
+        <PhaseSummary />
       </div>
     </>
   );

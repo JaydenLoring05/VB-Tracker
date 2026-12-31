@@ -46,50 +46,14 @@ export function TeamSetup({
         </div>
       )}
       <div className="team-setup-intro">
-        <h1>Set up your team</h1>
-        <p className="muted">
-          Coaches create a team and share its invite code. Athletes join with that code, so you can see how
-          everyone is recovering before practice. You can also use NextRep on your own without a team.
-        </p>
-        <ol className="team-setup-steps">
-          <li>
-            <span aria-hidden="true">1</span> Create the team
-          </li>
-          <li>
-            <span aria-hidden="true">2</span> Share the invite code
-          </li>
-          <li>
-            <span aria-hidden="true">3</span> Athletes check in
-          </li>
-        </ol>
-      </div>
-
-      <div className="panel">
-        <h2>
-          I coach a team
-        </h2>
-        <p className="muted">
-          Create a team to get an invite code for your athletes. This takes about 10 seconds.
-        </p>
-
-        <form className="team-form" onSubmit={handleCreate}>
-          <input
-            aria-label="Team name"
-            value={teamName}
-            onChange={(e) => setTeamName(e.target.value)}
-            placeholder="Team name, ex: Varsity Girls"
-          />
-          <button type="submit" disabled={!teamName.trim() || isCreating}>
-            {isCreating ? "Creating…" : "Create Team"}
-          </button>
-        </form>
+        <h1>Join or create a team</h1>
       </div>
 
       <div className="panel">
         <h2>
           I have an invite code
         </h2>
-        <p className="muted">Your coach gives you a 6-character code. Enter it to join their team.</p>
+        <p className="muted">Enter the 6-character code from your coach. They&apos;ll see your check-ins and training.</p>
 
         <form className="team-form" onSubmit={handleJoin}>
           <input
@@ -102,6 +66,27 @@ export function TeamSetup({
           />
           <button type="submit" disabled={!inviteCode.trim() || isJoining}>
             {isJoining ? "Joining…" : "Join Team"}
+          </button>
+        </form>
+      </div>
+
+      <div className="panel">
+        <h2>
+          I coach a team
+        </h2>
+        <p className="muted">
+          Create a team, then share its code with your athletes.
+        </p>
+
+        <form className="team-form" onSubmit={handleCreate}>
+          <input
+            aria-label="Team name"
+            value={teamName}
+            onChange={(e) => setTeamName(e.target.value)}
+            placeholder="Team name, ex: Varsity Girls"
+          />
+          <button type="submit" disabled={!teamName.trim() || isCreating}>
+            {isCreating ? "Creating…" : "Create Team"}
           </button>
         </form>
       </div>

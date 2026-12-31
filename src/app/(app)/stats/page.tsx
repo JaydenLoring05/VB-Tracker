@@ -1,5 +1,4 @@
 import { CoachPanel } from "@/components/stats/CoachPanel";
-import { DailyCheckIn } from "@/components/stats/DailyCheckIn";
 import { JumpTracker } from "@/components/stats/JumpTracker";
 import { PerformanceProfileForm } from "@/components/stats/PerformanceProfileForm";
 import { PRTracker } from "@/components/stats/PRTracker";
@@ -11,37 +10,30 @@ import { StatsHeadline } from "@/components/stats/StatsHeadline";
 
 import "@/styles/stats.css";
 
+/**
+ * Progress: jumps, PRs and graphs. The check-in lives on Today, and what most
+ * athletes never fill in is folded away (S-01).
+ */
 export default function StatsPage() {
   return (
-    <>
+    <div className="stats-page">
       <StatsHeadline />
-
-      <section style={{ marginBottom: 24 }}>
-        <JumpTracker />
-      </section>
-
-      <section style={{ marginBottom: 24 }}>
-        <ResultsCard />
-      </section>
-
-      <section id="stats" className="lower-grid">
-        <DailyCheckIn compact />
-        <StatsForm />
+      <JumpTracker />
+      <ResultsCard />
+      <PRTracker />
+      <div id="stats">
         <ProgressCharts />
-      </section>
+      </div>
 
-      <section className="lower-grid" style={{ marginTop: 24 }}>
-        <PRTracker />
-        <CoachPanel />
-      </section>
-
-      <section style={{ marginTop: 24 }}>
-        <SkillRadar />
-      </section>
-
-      <section style={{ marginTop: 24 }}>
-        <PerformanceProfileForm />
-      </section>
-    </>
+      <details className="panel stats-more">
+        <summary>More: test day numbers, recovery advice, skills and measurements</summary>
+        <div className="stats-page">
+          <StatsForm />
+          <CoachPanel />
+          <SkillRadar />
+          <PerformanceProfileForm />
+        </div>
+      </details>
+    </div>
   );
 }
