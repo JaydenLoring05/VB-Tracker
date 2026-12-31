@@ -31,7 +31,8 @@ Rules for automated runs:
 
 | ID | Item | Status | Source | Size |
 | --- | --- | --- | --- | --- |
-| B-21 | On /try, a floating button bar covers the first exercise on phones | building | bug | S |
+| B-22 | Things a new athlete, parent or coach hits on a phone that are broken or untrue (public walkthrough) | building | bug | M |
+| S-01 | Make the app simpler: shorter setup, shorter home page, fewer boxes on each screen | building | me | M |
 | P-11 | Email us when a coach applies for the pilot on /pilot | building | me | S |
 | P-04 | Season- and practice-adaptive plan: season phases, practice intensity, match-day rules, double progression with "last time → today's target", weekly coach note | planned | me | L |
 | P-05 | Test days: jump, broad jump, sprint, pro-agility and Max Day, retest prompts, self-reported vs coach-verified | planned | me | L |
@@ -161,6 +162,14 @@ Rules for automated runs:
 
 ### Bugs
 
+- **B-22. Public walkthrough, 2026-12-31.** Jayden asked for the whole app to be
+  used as a new person would and made ready for the public. Walked on a
+  390x664 phone against a local copy: the header, tab bar and pinned buttons
+  covered half of Workout Mode; the coach's Plan page was twice as wide as
+  the phone; every account's calendar was filled with made-up workouts and
+  practices; games could only be added for today; a coach was told a
+  brand-new athlete had missed a week; an athlete who cancelled and paid
+  again saw "Free trial" instead of "Active".
 - **B-21. The first exercise is hidden on /try.** On a phone, right after
   "Start workout 1", the Previous / Next / Finish Workout bar sat over the
   exercise name, its target and part of the set form. Workout Mode pins
@@ -614,6 +623,7 @@ before this file became the backlog; `bug` rows are PRs titled `fix:`.
 
 | Item | Source | PR |
 | --- | --- | --- |
+| The first exercise on /try is no longer hidden on phones (B-21) | bug | #172 |
 | Visitors can do workout 1 before signing up, then make a free account to save it (B-20) | me | #167 |
 | New athletes get a workout on day one: workout 1 on a rest day, and "Start workout 1" at the end of setup (B-19) | me | #166 |
 | The sign-up form says starting is free with no card (B-18) | bug | #164 |

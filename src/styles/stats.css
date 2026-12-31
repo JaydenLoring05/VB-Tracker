@@ -310,6 +310,11 @@
   -moz-appearance: textfield;
 }
 
+/* Over the 16px that phones give every field, or the hours look smaller than the "h". */
+.checkin-sleep .checkin-sleep-value input[type="number"]:not([type="checkbox"]):not([type="radio"]) {
+  font-size: 28px;
+}
+
 .checkin-sleep-value input::-webkit-inner-spin-button,
 .checkin-sleep-value input::-webkit-outer-spin-button {
   -webkit-appearance: none;

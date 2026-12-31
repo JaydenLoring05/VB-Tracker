@@ -10,6 +10,43 @@
   min-width: 160px;
 }
 
+.add-game-form label {
+  display: grid;
+  flex: 1 1 160px;
+  gap: var(--sp-1);
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.add-game-form button {
+  align-self: end;
+}
+
+.calendar-rest {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.calendar-day.is-today .calendar-rest {
+  color: var(--on-gold);
+}
+
+.event-chip-remove {
+  float: right;
+  width: 28px;
+  min-height: 28px;
+  margin: -6px -4px;
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+}
+
 .calendar-preview {
   display: grid;
   grid-template-columns: repeat(7, minmax(80px, 1fr));

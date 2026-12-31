@@ -93,32 +93,6 @@ function computeStreak(workoutDates: Set<string>): number {
   return streak;
 }
 
-function makeDefaultEvents(): Omit<CalendarEvent, "id">[] {
-  const start = new Date();
-  const events: Omit<CalendarEvent, "id">[] = [];
-
-  for (let i = 0; i < 28; i++) {
-    const date = new Date(start);
-    date.setDate(start.getDate() + i);
-    const iso = todayISO(date);
-    const day = date.getDay();
-
-    if ([1, 3, 5, 6].includes(day)) {
-      events.push({ date: iso, type: "workout", title: "Workout" });
-    }
-
-    if ([2, 4].includes(day)) {
-      events.push({ date: iso, type: "practice", title: "Volleyball Practice" });
-    }
-
-    if (day === 0) {
-      events.push({ date: iso, type: "recovery", title: "Recovery" });
-    }
-  }
-
-  return events;
-}
-
 export type TrackerContextValue = {
   userId: string;
 
@@ -140,7 +114,8 @@ export type TrackerContextValue = {
   clearStats: () => void;
 
   calendarEvents: CalendarEvent[];
-  addGame: (title: string) => void;
+  addGame: (title: string, date: string) => void;
+  removeGame: (id: string) => void;
 
   selectedFilter: string;
   setSelectedFilter: (filter: string) => void;
@@ -464,21 +439,7 @@ export function TrackerProvider({
       // One entry per day (the latest save), with dates normalized; see src/lib/statsHistory.ts.
       setHistory(latestEntryPerDay((historyRes.data ?? []) as StatsRow[]).map(fromStatsRow));
 
-      if ((calendarRes.data ?? []).length > 0) {
-        setCalendarEvents(calendarRes.data as CalendarEvent[]);
-      } else {
-        const defaults = makeDefaultEvents().map((event) => ({ ...event, user_id: userId }));
-        const inserted = await supabase
-          .from("calendar_events")
-          .upsert(defaults, { onConflict: "user_id,date,type,title", ignoreDuplicates: true })
-          .select();
-        if (cancelled) return;
-        if (inserted.error) {
-          reportSyncError("Couldn't set up your training calendar. Pull to refresh to try again.");
-        } else if (inserted.data) {
-          setCalendarEvents(inserted.data as CalendarEvent[]);
-        }
-      }
+      setCalendarEvents((calendarRes.data ?? []) as CalendarEvent[]);
 
       setPrs((prsRes.data ?? []) as PRRecord[]);
 
@@ -759,9 +720,7 @@ export function TrackerProvider({
       });
   }
 
-  function addGame(title: string) {
-    const date = todayISO();
-
+  function addGame(title: string, date: string) {
     supabase
       .from("calendar_events")
       .insert({ user_id: userId, date, type: "game", title })
@@ -770,10 +729,29 @@ export function TrackerProvider({
       .then(({ data, error }) => {
         if (error) {
           console.error("Failed to add game", error);
-          reportSyncError("Couldn't add that game to your calendar. Try again.", () => addGame(title));
+          reportSyncError("Couldn't add that game to your calendar. Try again.", () => addGame(title, date));
           return;
         }
         setCalendarEvents((events) => [...events, data as CalendarEvent]);
+      });
+  }
+
+  function removeGame(id: string) {
+    const removed = calendarEvents.find((event) => event.id === id);
+    if (!removed) return;
+    setCalendarEvents((events) => events.filter((event) => event.id !== id));
+
+    supabase
+      .from("calendar_events")
+      .delete()
+      .eq("id", id)
+      .eq("user_id", userId)
+      .then(({ error }) => {
+        if (error) {
+          console.error("Failed to remove game", error);
+          setCalendarEvents((events) => [...events, removed]);
+          reportSyncError("Couldn't remove that game. Try again.");
+        }
       });
   }
 
@@ -893,6 +871,7 @@ export function TrackerProvider({
     clearStats,
     calendarEvents,
     addGame,
+    removeGame,
     selectedFilter,
     setSelectedFilter,
     selectedLevel,

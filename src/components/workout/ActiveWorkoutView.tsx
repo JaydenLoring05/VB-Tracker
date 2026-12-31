@@ -92,6 +92,8 @@ export function WorkoutModeView({
     updateSessionRPE
   } = controller;
   const demo = useDemo();
+  // The signed-in app, not /demo or /try: on phones the workout takes the whole screen (B-22).
+  const inApp = !demo && !onSaveToAccount;
   const router = useRouter();
 
   const [pickedIndex, setExerciseIndex] = useState(0);
@@ -431,7 +433,7 @@ export function WorkoutModeView({
     setIsFinishing(true);
     const result = await finishWorkout(resolvedExercises);
     // The layout decides the weekly free limit on the server, so have it look again.
-    if (result && !demo && !onSaveToAccount) router.refresh();
+    if (result && inApp) router.refresh();
     setIsFinishing(false);
 
     if (result) {
@@ -441,7 +443,13 @@ export function WorkoutModeView({
   }
 
   return (
-    <div className="workout-mode-shell">
+    <div className={`workout-mode-shell${inApp ? " workout-live" : ""}`}>
+      {inApp && (
+        <Link href="/dashboard" className="workout-leave">
+          <ChevronLeft size={18} aria-hidden="true" /> Today <span className="muted">Your sets are saved</span>
+        </Link>
+      )}
+
       <div className="panel workout-session-header">
         <div>
           <h2>{day.title}</h2>
@@ -547,7 +555,7 @@ export function WorkoutModeView({
           lastTime && <p className="muted last-time">Last time: {formatSetValue(lastTime)}</p>
         )}
         {/* N-01: jumps log reps here; a measured height or touch goes on the jump tracker (G-04). */}
-        {!demo && !onSaveToAccount && isJumpExercise(exercise) && (
+        {inApp && isJumpExercise(exercise) && (
           <p className="muted">
             Measured a jump?{" "}
             <Link href="/stats#jumps" target="_blank" className="dashboard-inline-link">

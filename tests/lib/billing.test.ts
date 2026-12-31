@@ -130,6 +130,16 @@ describe("billingUpdateFromEvent", () => {
     ).toMatchObject({ userId: "u1", customerId: "cus_1", subscriptionId: "sub_1", status: "trialing" });
   });
 
+  it("shows a returning athlete who paid at checkout as active, not on a trial", () => {
+    const status = (amount_total: number) =>
+      billingUpdateFromEvent({
+        type: "checkout.session.completed",
+        data: { object: { client_reference_id: "u1", customer: "cus_1", subscription: "sub_2", amount_total } }
+      })?.status;
+    expect(status(1499)).toBe("active");
+    expect(status(0)).toBe("trialing");
+  });
+
   it("tracks subscription changes and cancellations", () => {
     const update = billingUpdateFromEvent({
       type: "customer.subscription.updated",

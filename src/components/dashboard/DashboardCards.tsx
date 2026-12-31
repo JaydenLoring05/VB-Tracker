@@ -65,8 +65,10 @@ export function DashboardCards() {
   const cta = todayWorkoutCta(todayWorkout, Boolean(openSession), openSession?.id, firstDay !== null);
   // A new athlete who joined on a rest day sees workout 1 here, not "Rest" (B-19).
   const showsFirst = cta.label === FIRST_WORKOUT_LABEL;
-  const heroWorkout = showsFirst && firstDay ? firstDay : todayWorkout;
-  const isRestDay = cta.isRestDay && !showsFirst;
+  // A workout left open is the one to show, even if the plan rests today.
+  const openWorkout = openSession ? weekDays.find((day) => day.day === openSession.day && day.exercises.length > 0) : undefined;
+  const heroWorkout = openWorkout ?? (showsFirst && firstDay ? firstDay : todayWorkout);
+  const isRestDay = cta.isRestDay && !showsFirst && !openWorkout;
   // Already trained today: let them look before starting a second workout.
   const startsNow = showsFirst || (cta.label === START_WORKOUT_LABEL && !workoutDates.includes(todayISO));
   const ringColor = RECOVERY_COLOR[status.label] ?? "var(--gold)";

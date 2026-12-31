@@ -408,3 +408,14 @@ describe("computeAttentionItems: missed assigned days", () => {
     expect(items[0].reason).toBe("No completed workouts in the last 7 days");
   });
 });
+
+describe("computeAttentionItems: new athletes", () => {
+  it("doesn't say someone who just joined missed a week of workouts", () => {
+    const joined = (daysAgo: number) => ({
+      ...athlete("a"),
+      joinedAt: new Date(Date.now() - daysAgo * 24 * 60 * 60 * 1000).toISOString()
+    });
+    expect(computeAttentionItems([joined(0)], {}, {}, {})).toEqual([]);
+    expect(computeAttentionItems([joined(8)], {}, {}, {}).map((item) => item.id)).toEqual(["a-missed-workouts"]);
+  });
+});

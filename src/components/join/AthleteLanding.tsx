@@ -258,16 +258,12 @@ export function AthleteLanding() {
         {/* 7. Resume */}
         <section className="landing-section landing-section-alt" aria-labelledby="land-resume">
           <div className="join-inner">
-            <ComingSoon />
             <h2 id="land-resume" className="landing-section-title">
               Build your athletic resume
             </h2>
             <p className="landing-section-lead">
-              A page you can send to a college coach: position, grad year, test results over time, verified PRs,
-              training consistency and a link to your highlight video.
-            </p>
-            <p className="muted">
-              Today you can already share a progress card with your streak, level, badges and best jump.
+              A one-page link you can send to a college coach: position, grad year, height and reach, best jumps and
+              your highlight video. Free with your account.
             </p>
           </div>
         </section>

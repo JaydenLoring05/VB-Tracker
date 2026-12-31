@@ -3,18 +3,11 @@
 
 import { useProfile } from "@/hooks/useProfile";
 
-const DEFAULT_GOALS = [
-  "40+ inch vertical",
-  "11'6 approach touch",
-  "20 pull-ups",
-  "No knee pain",
-  "Stronger shoulder rotation",
-  "Faster approach and arm swing"
-];
-
 export function TrainingGoals() {
   const { loading, profile } = useProfile();
-  const goals = profile?.training_goals?.length ? profile.training_goals : DEFAULT_GOALS;
+  const goals = profile?.training_goals ?? [];
+  // Only goals the athlete picked: no goals means no panel, not someone else's.
+  if (!loading && goals.length === 0) return null;
 
   return (
     <div className="panel">
@@ -25,7 +18,7 @@ export function TrainingGoals() {
       {loading ? (
         <p className="muted">Loading...</p>
       ) : (
-        goals.map((goal) => <p key={goal}>&#9633; {goal}</p>)
+        goals.map((goal) => <p key={goal}>{goal}</p>)
       )}
     </div>
   );

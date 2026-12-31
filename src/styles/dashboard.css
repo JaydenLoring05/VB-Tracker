@@ -254,6 +254,10 @@
 
 .push-nudge {
   position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-5);
   border-color: var(--border);
 }
 
@@ -493,7 +497,7 @@
 
 /* P-04d: this week's coach note, between today's workout and the summary lines. */
 .coach-note {
-  margin-top: var(--sp-4);
+  margin: var(--sp-4) 0 var(--sp-5);
   border-left: 3px solid var(--gold);
 }
 

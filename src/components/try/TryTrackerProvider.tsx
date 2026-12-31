@@ -33,6 +33,7 @@ export function TryTrackerProvider({ position, children }: { position: string; c
       clearStats: nothing,
       calendarEvents: [],
       addGame: nothing,
+      removeGame: nothing,
       selectedFilter: "All",
       setSelectedFilter: nothing,
       selectedLevel: "All",
