@@ -36,3 +36,28 @@
 
 .try-save-line p { margin: 0; }
 .try-start-over { justify-self: center; }
+
+/* Phones (B-21): Workout Mode pins Previous/Next/Finish above the app's tab bar. /try has no
+   tab bar, so the buttons floated over the first exercise. Here they follow it instead, and
+   the header is tighter so the exercise and Log Set are on the first screen. */
+@media (max-width: 900px) {
+  .try-main { gap: var(--sp-2); }
+  .try-page .workout-mode-shell { gap: var(--sp-3); padding-bottom: 0; }
+
+  .try-page .workout-actions {
+    position: static;
+    padding: 0;
+    background: none;
+    backdrop-filter: none;
+    border-top: 0;
+  }
+
+  .try-page .workout-session-header { flex-wrap: nowrap; padding: var(--sp-3) var(--sp-4); }
+  .try-page .workout-session-header > :first-child { flex-basis: 0; }
+  .try-page .workout-session-header h2 { font-size: var(--fs-xl); }
+  .try-page .workout-elapsed { font-size: 28px; }
+
+  .try-page .workout-warm-up { padding: 0; background: none; border: 0; box-shadow: none; }
+  .try-page .workout-mode-shell > .panel > h3 { margin: 0; }
+  .try-page .workout-mode-shell > .panel > h3 + p { margin: var(--sp-1) 0 0; }
+}
