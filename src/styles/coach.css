@@ -19,6 +19,8 @@
 
 .coach-dashboard {
   display: grid;
+  /* Without minmax a long exercise name widens the whole page on phones (B-22). */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--sp-5);
 }
 
@@ -275,6 +277,7 @@ html:has(dialog[open]) {
 
 .program-editor {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--sp-4);
 }
 
@@ -289,6 +292,7 @@ html:has(dialog[open]) {
 
 .program-exercise-list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--sp-2);
 }
 
@@ -312,8 +316,21 @@ html:has(dialog[open]) {
 }
 
 .program-exercise-row select {
-  flex: 0 0 auto;
+  flex: 0 1 auto;
   min-width: 200px;
+  max-width: 100%;
+}
+
+@media (max-width: 520px) {
+  .program-exercise-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--sp-1);
+  }
+}
+
+.custom-program-new select {
+  max-width: 100%;
 }
 
 .program-paid-gate {

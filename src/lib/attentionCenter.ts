@@ -156,7 +156,10 @@ export function computeAttentionItems(
     }
 
     const completed = completedSessionsLast7ByUser[athlete.userId] ?? 0;
-    if (!schedule && completed < MIN_WEEKLY_WORKOUTS) {
+    // Someone who joined this week hasn't had 7 days to train in yet.
+    const joined = Date.parse(athlete.joinedAt);
+    const isNew = !Number.isNaN(joined) && Date.now() - joined < 7 * DAY_MS;
+    if (!schedule && !isNew && completed < MIN_WEEKLY_WORKOUTS) {
       items.push({
         id: `${athlete.userId}-missed-workouts`,
         userId: athlete.userId,

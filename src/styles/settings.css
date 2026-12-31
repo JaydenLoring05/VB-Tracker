@@ -21,11 +21,16 @@
   margin: var(--sp-3) 0;
 }
 
-.settings-checkbox {
+.settings-page .settings-checkbox {
   display: flex;
   align-items: center;
   gap: var(--sp-2);
   min-height: 44px;
+}
+
+.settings-checkbox input {
+  flex: 0 0 auto;
+  width: 20px;
 }
 
 /* Send feedback */

@@ -48,6 +48,7 @@ export function DemoTrackerProvider({
 
       calendarEvents: [],
       addGame: blocked("Adding games"),
+      removeGame: blocked("Removing games"),
 
       selectedFilter: "All",
       setSelectedFilter: () => {},
