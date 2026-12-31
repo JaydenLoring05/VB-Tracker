@@ -56,6 +56,19 @@
   border-bottom: 1px solid var(--border);
 }
 
+.viewer-trial {
+  margin: var(--sp-5) 0;
+  padding: var(--sp-4);
+  border: 1px solid var(--gold);
+  border-radius: var(--radius-sm);
+}
+
+.viewer-trial button {
+  width: 100%;
+  min-height: 48px;
+  margin-top: var(--sp-3);
+}
+
 .viewer-footer {
   margin-top: var(--sp-5);
 }

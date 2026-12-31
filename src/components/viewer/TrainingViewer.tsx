@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { Brand } from "@/components/shared/Brand";
 import { createClient } from "@/lib/supabase/client";
 import { parseViewerToken, summarizeViewerData, type ViewerSummary } from "@/lib/viewerLinks";
+
+import { ParentTrial } from "./ParentTrial";
 
 type State = { kind: "loading" } | { kind: "invalid" } | { kind: "error" } | { kind: "ready"; summary: ViewerSummary };
 
@@ -21,7 +23,7 @@ function inches(value: number | null): string {
  * The page a parent or coach opens from an athlete's private link (P-06).
  * Read-only, no sign-in. Loads in the browser so dates are the viewer's own.
  */
-export function TrainingViewer({ token }: { token: string | null }) {
+export function TrainingViewer({ token, trialDays }: { token: string | null; trialDays: number | null }) {
   const valid = parseViewerToken(token);
   const supabase = useMemo(() => createClient(), []);
   const [state, setState] = useState<State>(valid ? { kind: "loading" } : { kind: "invalid" });
@@ -80,13 +82,19 @@ export function TrainingViewer({ token }: { token: string | null }) {
           </>
         )}
 
-        {state.kind === "ready" && <ViewerBody summary={state.summary} />}
+        {state.kind === "ready" && (
+          <ViewerBody summary={state.summary}>
+            {valid && trialDays && state.summary.role === "parent" && (
+              <ParentTrial token={valid} name={state.summary.firstName} trialDays={trialDays} />
+            )}
+          </ViewerBody>
+        )}
       </div>
     </main>
   );
 }
 
-function ViewerBody({ summary }: { summary: ViewerSummary }) {
+function ViewerBody({ summary, children }: { summary: ViewerSummary; children?: ReactNode }) {
   const name = summary.firstName;
   return (
     <>
@@ -142,6 +150,8 @@ function ViewerBody({ summary }: { summary: ViewerSummary }) {
           ))}
         </ul>
       )}
+
+      {children}
 
       <p className="muted viewer-footer">
         Pain, sleep and notes stay private to the athlete. <Link href="/">What is NextRep?</Link>
