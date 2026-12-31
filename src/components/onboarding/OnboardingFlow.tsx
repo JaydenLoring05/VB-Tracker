@@ -244,7 +244,9 @@ export function OnboardingFlow() {
       level: levelForYearsLifting(yearsLifting),
       injuries: soreAreas,
       ageGroup: ageFields?.age_group ?? null,
-      weekly: weeklyWithPracticeDays(savedTrainingProfile.weekly ?? {}, practiceDays)
+      weekly: weeklyWithPracticeDays(savedTrainingProfile.weekly ?? {}, practiceDays),
+      // The plan follows the season from day one (P-04a).
+      season: seasonPhase
     };
     setPreviewProfile(answers);
     setTrainingProfile(answers);

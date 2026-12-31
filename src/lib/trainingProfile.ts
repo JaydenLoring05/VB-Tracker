@@ -1,5 +1,7 @@
 import { getExercise } from "@/data/exercises";
 import { getPrescription } from "@/data/workoutPlan";
+import { isJumpExercise, takesWeight } from "@/lib/exerciseMeasure";
+import type { SeasonPhase } from "@/lib/onboardingQuiz";
 import { StatEntry, WorkoutDay } from "@/types";
 
 /**
@@ -43,6 +45,11 @@ export type TrainingProfile = {
   ageGroup?: AgeGroup | null;
   /** The athlete's regular week (F-38). */
   weekly?: WeeklySchedule;
+  /**
+   * Where the athlete is in their season (P-04a). Off-season, or not said,
+   * is the plan as written.
+   */
+  season?: SeasonPhase | null;
   /** This week's adjustments, added by the hook (F-38). */
   adjust?: WeekAdjust | null;
 };
@@ -253,12 +260,20 @@ const LEVEL_LABEL: Record<TrainingLevel, string> = {
   advanced: "Advanced"
 };
 
+const SEASON_VALUES: SeasonPhase[] = ["offSeason", "preseason", "inSeason"];
+
+/** Preseason and in-season bend the plan (P-04a); off-season is the plan as written. */
+function changesPlan(season: SeasonPhase | null | undefined): season is "preseason" | "inSeason" {
+  return season === "preseason" || season === "inSeason";
+}
+
 export function isDefaultProfile(profile: TrainingProfile): boolean {
   return (
     profile.level === "intermediate" &&
     profile.injuries.length === 0 &&
     profile.ageGroup !== "under14" &&
     Object.keys(profile.weekly ?? {}).length === 0 &&
+    !changesPlan(profile.season) &&
     !profile.adjust?.deload &&
     Object.keys(profile.adjust?.days ?? {}).length === 0
   );
@@ -285,7 +300,8 @@ export function parseTrainingProfile(raw: unknown): TrainingProfile {
     ? INJURY_AREAS.map((option) => option.value).filter((area) => value.injuries!.includes(area))
     : [];
   const ageGroup = AGE_GROUPS.some((option) => option.value === value.ageGroup) ? (value.ageGroup as AgeGroup) : null;
-  return { level, injuries, ageGroup, weekly: parseWeeklySchedule(value.weekly) };
+  const season = SEASON_VALUES.find((option) => option === value.season);
+  return { level, injuries, ageGroup, weekly: parseWeeklySchedule(value.weekly), ...(season ? { season } : {}) };
 }
 
 /** Columns on public.profiles (schema_v56). */
@@ -295,6 +311,8 @@ export type TrainingProfileRow = {
   age_group: string | null;
   /** schema_v58; missing before that SQL runs. */
   weekly_schedule?: Record<string, string> | null;
+  /** schema_v66 (the onboarding quiz); missing before that SQL runs. */
+  season_phase?: string | null;
 };
 
 /** A profile from the account, or null when the athlete never set one there. */
@@ -304,7 +322,8 @@ export function profileFromRow(row: TrainingProfileRow | null | undefined): Trai
     level: row.training_level,
     injuries: row.sore_areas ?? [],
     ageGroup: row.age_group,
-    weekly: row.weekly_schedule ?? {}
+    weekly: row.weekly_schedule ?? {},
+    season: row.season_phase ?? null
   });
 }
 
@@ -314,7 +333,10 @@ export function profileToRow(profile: TrainingProfile): TrainingProfileRow {
     training_level: clean.level,
     sore_areas: clean.injuries,
     age_group: clean.ageGroup ?? null,
-    weekly_schedule: clean.weekly ?? {}
+    weekly_schedule: clean.weekly ?? {},
+    // Only sent once the athlete has a season, so an account that never
+    // answered keeps saving the rest.
+    ...(clean.season ? { season_phase: clean.season } : {})
   };
 }
 
@@ -424,6 +446,23 @@ function applyDayContext(exercises: string[], context: DayContext | undefined): 
 /** One fewer set (never below 2), or the low end of a range: a lighter week. */
 export function deloadTarget(target: string): string {
   return scaleTargetForLevel(target, "beginner");
+}
+
+const SEASON_NOTE: Record<"preseason" | "inSeason", string> = {
+  preseason: "Preseason: lifts take the low end of their sets. The jumping stays as written.",
+  inSeason: "In season: fewer sets on lifts and jumps, so your legs are there for matches."
+};
+
+/**
+ * A target for the athlete's season (P-04a). In season, loaded lifts and
+ * jumps take the low end of a set range, or one set fewer (never below 2). In preseason, lifts take the low end of
+ * a set range and jumps stay as written. Rehab, core and mobility never change.
+ */
+export function seasonTarget(target: string, exercise: string, season: SeasonPhase | null | undefined): string {
+  if (!changesPlan(season)) return target;
+  const lift = takesWeight(exercise);
+  if (season === "inSeason") return lift || isJumpExercise(exercise) ? deloadTarget(target) : target;
+  return lift ? target.replace(/^(\d+)-\d+x/, "$1x") : target;
 }
 
 function isTrainingDay(day: WorkoutDay): boolean {
@@ -541,13 +580,19 @@ export function adaptWorkoutDays(
     }
 
     const targets: Record<string, string> = {};
+    let seasonChanged = false;
     exercises.forEach((exercise) => {
       const source = sourceOf[exercise];
       const existing = day.targets?.[exercise] ?? (source ? day.targets?.[source] : undefined);
       const target = existing ?? getPrescription(week, exercise);
       const scaled = setLevel ? scaleTargetForLevel(target, setLevel) : target;
       const cut = reduced.has(exercise) ? reduceTargetForInjury(scaled) : scaled;
-      targets[exercise] = profile.adjust?.deload && !options.coachProgram ? deloadTarget(cut) : cut;
+      // The season first, then a lighter week on top of it (never below 2
+      // sets), so low recovery always means less than the athlete's usual week.
+      const seasoned = seasonTarget(cut, exercise, profile.season);
+      if (seasoned !== cut && !options.coachProgram) seasonChanged = true;
+      const lighter = profile.adjust?.deload ? deloadTarget(seasoned) : seasoned;
+      targets[exercise] = options.coachProgram ? cut : lighter;
     });
 
     const adaptNotes: Record<string, string> = {};
@@ -555,7 +600,11 @@ export function adaptWorkoutDays(
       if (notes[exercise]) adaptNotes[exercise] = notes[exercise];
     });
 
-    const dayNote = [showContext && context ? DAY_CONTEXT_NOTE[context] : null, profile.adjust?.deload ? "Lighter week: one set fewer to recover." : null]
+    const dayNote = [
+      showContext && context ? DAY_CONTEXT_NOTE[context] : null,
+      profile.adjust?.deload ? "Lighter week: one set fewer to recover." : null,
+      seasonChanged && changesPlan(profile.season) ? SEASON_NOTE[profile.season] : null
+    ]
       .filter(Boolean)
       .join(" ");
 
