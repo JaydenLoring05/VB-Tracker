@@ -168,7 +168,8 @@ Rules for automated runs:
   covered half of Workout Mode; the coach's Plan page was twice as wide as
   the phone; every account's calendar was filled with made-up workouts and
   practices; games could only be added for today; a coach was told a
-  brand-new athlete had missed a week.
+  brand-new athlete had missed a week; an athlete who cancelled and paid
+  again saw "Free trial" instead of "Active".
 - **B-21. The first exercise is hidden on /try.** On a phone, right after
   "Start workout 1", the Previous / Next / Finish Workout bar sat over the
   exercise name, its target and part of the set form. Workout Mode pins

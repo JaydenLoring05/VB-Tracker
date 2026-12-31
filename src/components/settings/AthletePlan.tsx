@@ -73,13 +73,13 @@ export function AthletePlan() {
           setBilling(row);
           if (!returning) return;
           if (hasPaidAccess(row?.status)) {
-            setMessage("You're in. Your free trial has started.");
+            setMessage(row?.status === "trialing" ? "You're in. Your free trial has started." : "You're in. Your plan is active.");
             router.refresh();
           } else if (++tries < CONFIRM_TRIES) {
-            setMessage("Starting your trial…");
+            setMessage("Starting your plan…");
             timer = setTimeout(load, CONFIRM_EVERY_MS);
           } else {
-            setMessage("Your trial is on its way. It can take a minute to show here, so refresh in a moment.");
+            setMessage("Your plan is on its way. It can take a minute to show here, so refresh in a moment.");
           }
         });
 

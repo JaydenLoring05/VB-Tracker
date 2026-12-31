@@ -211,7 +211,8 @@ export function billingUpdateFromEvent(event: { type?: string; data?: { object?:
       userId,
       customerId: str(object.customer),
       subscriptionId: str(object.subscription),
-      status: "trialing",
+      // A returning athlete gets no second trial (P-02) and is charged at checkout.
+      status: typeof object.amount_total === "number" && object.amount_total > 0 ? "active" : "trialing",
       trialEndsAt: null,
       currentPeriodEnd: null,
       plan: null
