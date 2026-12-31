@@ -31,8 +31,7 @@ Rules for automated runs:
 
 | ID | Item | Status | Source | Size |
 | --- | --- | --- | --- | --- |
-| B-22 | Things a new athlete, parent or coach hits on a phone that are broken or untrue (public walkthrough) | building | bug | M |
-| S-01 | Make the app simpler: shorter setup, shorter home page, fewer boxes on each screen | building | me | M |
+| P-12 | A parent starts the athlete's 7-day trial from their private progress link | building | your idea | S |
 | P-11 | Email us when a coach applies for the pilot on /pilot | building | me | S |
 | P-04 | Season- and practice-adaptive plan: season phases, practice intensity, match-day rules, double progression with "last time → today's target", weekly coach note | planned | me | L |
 | P-05 | Test days: jump, broad jump, sprint, pro-agility and Max Day, retest prompts, self-reported vs coach-verified | planned | me | L |
@@ -152,6 +151,11 @@ Rules for automated runs:
   people who trained first: `workout_sessions.started_at` earlier than the
   account's `created_at`.
 
+- **P-12. A parent starts the trial.** Asked for as a draft on 2026-12-31;
+  Jayden has not approved it going live. The page an athlete shares with a
+  parent gets a "Start their 7-day trial" button. Same Stripe checkout and
+  webhook as the athlete's own, tied to the athlete's account. Not shown on
+  a coach's link, to an athlete on a team, or to one who has had a plan.
 - **P-11. Email us when a coach applies.** Jayden said yes on 2026-12-29.
   /pilot saves each application to `pilot_applications`, but nothing told
   anyone it was there. After a save, `/api/pilot` emails `CONTACT_EMAIL`
@@ -628,6 +632,8 @@ before this file became the backlog; `bug` rows are PRs titled `fix:`.
 
 | Item | Source | PR |
 | --- | --- | --- |
+| Make the app simpler: shorter setup, shorter home page, fewer boxes on each screen (S-01) | me | #174 |
+| Things a new athlete, parent or coach hits on a phone that are broken or untrue (B-22) | bug | #173 |
 | The first exercise on /try is no longer hidden on phones (B-21) | bug | #172 |
 | Visitors can do workout 1 before signing up, then make a free account to save it (B-20) | me | #167 |
 | New athletes get a workout on day one: workout 1 on a rest day, and "Start workout 1" at the end of setup (B-19) | me | #166 |

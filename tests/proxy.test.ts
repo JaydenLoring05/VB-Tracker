@@ -213,6 +213,7 @@ describe("proxy matcher", () => {
     "/api/push-reminders",
     "/api/reminders/unsubscribe",
     "/api/billing/webhook",
+    "/api/billing/parent-checkout",
     "/_next/static/chunks/main.js",
     "/_next/image",
     "/icon",
